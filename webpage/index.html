@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>Listen to Liminale</h1>
+    
+    <button id="start">Start</button>
+    
+    <button id="liminale">Liminale!</button>
+    
+    <script>
+      // Module is the Interface for the JS Runtime of the Lisp App.
+      // When the app has finished loading, this activates the start button.
+      var Module = {
+	  stdin: function () { return null; },
+	  onRuntimeInitialized: function () {
+              document.getElementById('start').disabled = false;
+	  }
+      };
+      var LISP_PACKAGE = 'liminale';
+      
+      let ctx = null;
+
+      // make sure Audio Context is active.
+      function ensureAudio() {
+	  if (!ctx) ctx = new AudioContext();
+	  if (ctx.state === 'suspended') ctx.resume();
+      }
+      
+      function playNote(start, dur, pitch, velocity) {
+	  if (!ctx) return;
+	  const t0 = ctx.currentTime + start;
+	  const freq = pitch;
+	  const osc = ctx.createOscillator();
+	  const gain = ctx.createGain();
+	  osc.type = "sawtooth";
+	  osc.frequency.value = freq;
+	  const peak = (velocity / 127) * 0.3;
+	  gain.gain.setValueAtTime(0, t0);
+	  gain.gain.linearRampToValueAtTime(peak, t0 + 0.005);
+	  gain.gain.setValueAtTime(peak, t0 + dur - 0.02);
+	  gain.gain.linearRampToValueAtTime(0, t0 + dur);
+	  osc.connect(gain).connect(ctx.destination);
+	  osc.start(t0);
+	  osc.stop(t0 + dur + 0.01);
+      }
+
+      document.getElementById("start").onclick = () => {
+	  ensureAudio();
+	  Module.ccall('eval_lisp', null, ['string'],
+		       ['(' + LISP_PACKAGE + '::js-demo)']);
+      };
+
+      document.getElementById("liminale").onclick = () => {
+	  ensureAudio();
+	  Module.ccall('eval_lisp', null, ['string'],
+		       ['(' + LISP_PACKAGE + '::js-liminale)']);
+      };
+
+    </script>
+
+    <script src="app.js"></script>
+  </body>
+</html>
