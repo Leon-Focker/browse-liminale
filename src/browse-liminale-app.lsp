@@ -1,18 +1,17 @@
 (in-package :liminale)
 
-(defun js-demo ()
-  (print "starting")
-  (terpri)
-  (cl-user::%play-note 0 0.5 440 100)
-  (cl-user::%play-note 0.5 0.5 450 100)
-  (cl-user::%play-note 1 0.5 500 100))
+(defun js-start-loop ()
+  (set-rt-note-types '(:piano-chords))
+  (reset-rt)
+  (print "Resetting the liminale real-time loop.")
+  (terpri))
 
-(defun js-liminale ()
-  (print "liminale")
-  (terpri)
-  (let ((notes (reverse (generate-notes 50 '(:piano-chords)))))
-    (loop for n in notes do
-      (cl-user::%play-note (/ (note-start n) 1000.0) (/ (note-duration n) 1000.0) (note-freq n) 100))))
+(defun js-generate-notes-until (horizon-ms)
+  (mapcar (lambda (n) (list (note-start n)
+			    (note-duration n)
+			    (note-freq n)
+			    (note-velocity n)))
+	  (generate-notes-until horizon-ms)))
 
 
 ;; EOF browse-liminale-app.lsp

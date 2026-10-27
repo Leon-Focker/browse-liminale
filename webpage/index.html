@@ -3,61 +3,88 @@
   <body>
     <h1>Listen to Liminale</h1>
     
-    <button id="start">Start</button>
-    
-    <button id="liminale">Liminale!</button>
-    
+    <button id="start-liminale" disabled>Start Liminale!</button>
+    <button id="stop-liminale">Stop</button>
+
     <script>
       // Module is the Interface for the JS Runtime of the Lisp App.
       // When the app has finished loading, this activates the start button.
       var Module = {
 	  stdin: function () { return null; },
 	  onRuntimeInitialized: function () {
-              document.getElementById('start').disabled = false;
+	      document.getElementById('start-liminale').disabled = false;
+	      generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
+	      notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
 	  }
       };
       var LISP_PACKAGE = 'liminale';
       
       let ctx = null;
+      let generateNotes, notesBuffer;
 
-      // make sure Audio Context is active.
+      const TICK_MS = 50;
+      const LOOKAHEAD_MS = 200;
+      let tickTimer = null;
+      let t0 = 0;
+      
       function ensureAudio() {
 	  if (!ctx) ctx = new AudioContext();
 	  if (ctx.state === 'suspended') ctx.resume();
       }
       
-      function playNote(start, dur, pitch, velocity) {
-	  if (!ctx) return;
-	  const t0 = ctx.currentTime + start;
-	  const freq = pitch;
+      function playNote(startTime, durMs, freq, vel) {
+	  const now = ctx.currentTime;
+	  const start = Math.max(startTime, now);   // late notes play immediately
+	  const dur = durMs / 1000;
 	  const osc = ctx.createOscillator();
 	  const gain = ctx.createGain();
 	  osc.type = "sawtooth";
 	  osc.frequency.value = freq;
-	  const peak = (velocity / 127) * 0.3;
-	  gain.gain.setValueAtTime(0, t0);
-	  gain.gain.linearRampToValueAtTime(peak, t0 + 0.005);
-	  gain.gain.setValueAtTime(peak, t0 + dur - 0.02);
-	  gain.gain.linearRampToValueAtTime(0, t0 + dur);
+	  const peak = vel * 0.3;
+	  gain.gain.setValueAtTime(0, start);
+	  gain.gain.linearRampToValueAtTime(peak, start + 0.005);
+	  gain.gain.setValueAtTime(peak, start + dur - 0.02);
+	  gain.gain.linearRampToValueAtTime(0, start + dur);
 	  osc.connect(gain).connect(ctx.destination);
-	  osc.start(t0);
-	  osc.stop(t0 + dur + 0.01);
+	  osc.start(start);
+	  osc.stop(start + dur + 0.01);
       }
 
-      document.getElementById("start").onclick = () => {
-	  ensureAudio();
-	  Module.ccall('eval_lisp', null, ['string'],
-		       ['(' + LISP_PACKAGE + '::js-demo)']);
-      };
+      // Read n notes from the C buffer and schedule them
+      function playBatch(n, baseTime) {
+	  if (n === 0) return;
+	  const p = notesBuffer() / 8;
+	  const arr = Module.HEAPF64.slice(p, p + n * 4);
+	  for (let i = 0; i < arr.length; i += 4) {
+	      playNote(baseTime + arr[i] / 1000, arr[i + 1], arr[i + 2], arr[i + 3]);
+	  }
+      }
 
-      document.getElementById("liminale").onclick = () => {
+      function tick() {
+	  const horizonMs = (ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS;
+	  playBatch(generateNotes(horizonMs), t0);
+      }
+
+      function startLiminale() {
+	  // already running
+	  if (tickTimer !== null) return;               
 	  ensureAudio();
 	  Module.ccall('eval_lisp', null, ['string'],
-		       ['(' + LISP_PACKAGE + '::js-liminale)']);
-      };
+                       ['(' + LISP_PACKAGE + '::js-start-loop)']);
+	  t0 = ctx.currentTime;
+	  tickTimer = setInterval(tick, TICK_MS);
+      }
+      
+      function stopLiminale() {
+	  clearInterval(tickTimer);
+	  tickTimer = null;
+      }
+
+      document.getElementById("start-liminale").onclick = startLiminale;
+      document.getElementById("stop-liminale").onclick = stopLiminale;
 
     </script>
-
+    
     <script src="app.js"></script>
   </body>
 </html>
