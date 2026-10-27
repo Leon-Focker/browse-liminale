@@ -7,11 +7,13 @@
   (terpri))
 
 (defun js-generate-notes-until (horizon-ms)
-  (mapcar (lambda (n) (list (note-start n)
-			    (note-duration n)
-			    (note-freq n)
-			    (note-velocity n)))
-	  (generate-notes-until horizon-ms)))
+  (handler-case
+      (mapcar (lambda (n) (list (note-start n) (note-duration n)
+                           (note-freq n) (note-velocity n)))
+              (generate-notes-until horizon-ms))
+    (error (e)
+           (format t "generate error at ~a: ~a~%" horizon-ms (type-of e))
+           nil)))
 
 
 ;; EOF browse-liminale-app.lsp

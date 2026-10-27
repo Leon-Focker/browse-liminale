@@ -40,7 +40,7 @@
 	  const gain = ctx.createGain();
 	  osc.type = "sine";
 	  osc.frequency.value = freq;
-	  const peak = vel * 0.3;
+	  const peak = vel * 0.1;
 	  gain.gain.setValueAtTime(0, start);
 	  gain.gain.linearRampToValueAtTime(peak, start + 0.005);
 	  gain.gain.setValueAtTime(peak, start + dur - 0.02);
@@ -62,7 +62,7 @@
 
       function tick() {
 	  try {
-	      const horizonMs = (ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS;
+	      const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
 	      playBatch(generateNotes(horizonMs), t0);
 	  } catch (e) {
 	      console.error(e);
@@ -79,7 +79,7 @@
 	  t0 = ctx.currentTime;
 	  tickTimer = setInterval(tick, TICK_MS);
       }
-      
+   
       function stopLiminale() {
 	  clearInterval(tickTimer);
 	  tickTimer = null;

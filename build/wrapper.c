@@ -59,7 +59,7 @@ int generate_notes(double horizon_ms) {
   if (!fn) fn = c_string_to_object("LIMINALE::JS-GENERATE-NOTES-UNTIL");
 
   CL_CATCH_ALL_BEGIN(ecl_process_env()) {
-    n = flatten_notes(cl_funcall(2, fn, ecl_make_double_float(horizon_ms)));
+    n = flatten_notes(cl_funcall(2, fn, ecl_make_fixnum(horizon_ms)));
   } CL_CATCH_ALL_END;
   return n;
 }
