@@ -42,7 +42,7 @@ emcc "$HERE/wrapper.c" "$LIB" \
   -sSTACK_SIZE=1048576 \
   -sALLOW_MEMORY_GROWTH=1 \
   -sEXPORTED_FUNCTIONS=_main,_eval_lisp \
-  -sEXPORTED_RUNTIME_METHODS=ccall
+  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF64
 
 echo "Done. Next:  cd $WEB && python3 -m http.server"
 echo "Then open in the browser: http://localhost:8000/"
