@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Builds webpage/app.js and webpage/app.wasm.
 # Prerequisites (see README, "Run"): ECL_HOST and ECL_WASM are set and emsdk is loaded.
-#   chmod +x build-wasm.sh && ./build-wasm.sh
+#   chmod +x ./build/build-wasm.sh && ./build/build-wasm.sh
 set -euo pipefail
 
 : "${ECL_HOST:?ECL_HOST is not set, see README (Run)}"
 : "${ECL_WASM:?ECL_WASM is not set, see README (Run)}"
-command -v emcc >/dev/null || { echo "Error: emcc not found. First run: source ~/emsdk/emsdk_env.sh" >&2; exit 1; }
-: "${EMSDK:?EMSDK is not set. First run: source ~/emsdk/emsdk_env.sh}"
+command -v emcc >/dev/null || { echo "Error: emcc not found. First run: source ~/path/to/emsdk/emsdk_env.sh" >&2; exit 1; }
+: "${EMSDK:?EMSDK is not set. First run: source ~/path/to/emsdk/emsdk_env.sh}"
 
-HERE="$(cd "$(dirname "$0")" && pwd)"       # build/
+HERE="$(cd "$(dirname "$0")" && pwd)"        # build/
+SRC="$(dirname "$HERE")/src"                 # src/
 WEB="$(dirname "$HERE")/webpage"             # webpage/
 OUT="$HERE/out"                              # temporary files
 export OUT_DIR="$OUT"                        # for build-wasm.lsp: write the library to $OUT_DIR
@@ -36,13 +37,12 @@ fi
 
 # 4. Link with the ECL runtime into app.js and app.wasm
 mkdir -p "$WEB"
-emcc "$HERE/wrapper.c" "$LIB" \
+emcc "$SRC/wrapper.c" "$LIB" \
   "$ECL_WASM/libecl.a" "$ECL_WASM/libeclgc.a" "$ECL_WASM/libeclgmp.a" \
   -I"$ECL_WASM" -o "$WEB/app.js" \
   -sSTACK_SIZE=1048576 \
   -sALLOW_MEMORY_GROWTH=1 \
   -sEXPORTED_FUNCTIONS=_main,_eval_lisp \
-  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF64
+  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF64,HEAPU8
 
-echo "Done. Next:  cd $WEB && python3 -m http.server"
-echo "Then open in the browser: http://localhost:8000/"
+echo "Done. Wrote $WEB/app.js and $WEB/app.wasm."
