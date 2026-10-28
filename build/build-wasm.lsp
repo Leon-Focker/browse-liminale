@@ -15,8 +15,8 @@
 (setf c::*cc* "emcc"
       c::*ar* "emar"
       c::*ranlib* "emranlib"
-      c::*ecl-include-directory* (namestring (truename "~/c-lang/ecl/ecl-wasm/"))
-      c::*ecl-library-directory* (namestring (truename "~/c-lang/ecl/ecl-wasm/")))
+      c::*ecl-include-directory* (namestring (truename "~/ecl/ecl-wasm/"))
+      c::*ecl-library-directory* (namestring (truename "~/ecl/ecl-wasm/")))
 
 (ensure-directories-exist "/tmp/wasm/")
 
@@ -27,8 +27,8 @@
     "~/quicklisp/local-projects/layers-utils/src/package.lsp"
     "~/quicklisp/local-projects/layers-utils/src/thingy.lsp"
     "~/quicklisp/local-projects/layers-utils/src/list-thingy.lsp"
-    ;; "~/quicklisp/local-projects/layers-utils/src/pcg-copy.lsp"
-    ;; "~/quicklisp/local-projects/layers-utils/src/random.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/pcg-copy.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/random.lsp"
     "~/quicklisp/local-projects/layers-utils/src/slippery-utils.lsp"
     "~/quicklisp/local-projects/layers-utils/src/utilities.lsp"
     "~/quicklisp/local-projects/layers-utils/src/transitions.lsp"

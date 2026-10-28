@@ -7,6 +7,7 @@
   (terpri))
 
 (defun js-generate-notes-until (horizon-ms)
+  (ext:gc t)
   (handler-case
       (mapcar (lambda (n) (list (note-start n) (note-duration n)
                            (note-freq n) (note-velocity n)))
