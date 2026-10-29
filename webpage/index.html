@@ -4,8 +4,11 @@
     <h1>Listen to Liminale</h1>
     
     <button id="start-liminale" disabled>Start Liminale!</button>
-    <button id="stop-liminale">Stop</button>
-
+    <button id="stop-liminale">Stop</button><br><br>
+    <label for="fname">Enter a Seed:</label>
+    <input type="text" id="liminale-seed" name="liminale-seed">
+    <button id="submit-seed" disabled>Set!</button><br><br>
+    
     <script>
       // Module is the Interface for the JS Runtime of the Lisp App.
       // When the app has finished loading, this activates the start button.
@@ -13,12 +16,13 @@
 	  stdin: function () { return null; },
 	  onRuntimeInitialized: function () {
 	      document.getElementById('start-liminale').disabled = false;
+	      document.getElementById('submit-seed').disabled = false;
 	      generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
 	      notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
 	  }
       };
       var LISP_PACKAGE = 'liminale';
-      
+    
       let ctx = null;
       let generateNotes, notesBuffer;
 
@@ -32,22 +36,59 @@
 	  if (ctx.state === 'suspended') ctx.resume();
       }
       
+      let activeNotes = [];
+      
       function playNote(startTime, durMs, freq, vel) {
 	  const now = ctx.currentTime;
-	  const start = Math.max(startTime, now);   // late notes play immediately
+	  const start = Math.max(startTime, now);
 	  const dur = durMs / 1000;
+	  
 	  const osc = ctx.createOscillator();
 	  const gain = ctx.createGain();
+	  
 	  osc.type = "sine";
 	  osc.frequency.value = freq;
 	  const peak = vel * 0.1;
+	  
 	  gain.gain.setValueAtTime(0, start);
-	  gain.gain.linearRampToValueAtTime(peak, start + 0.005);
+	  gain.gain.linearRampToValueAtTime(peak, start + 0.05);
 	  gain.gain.setValueAtTime(peak, start + dur - 0.02);
 	  gain.gain.linearRampToValueAtTime(0, start + dur);
+	  
 	  osc.connect(gain).connect(ctx.destination);
+	  
 	  osc.start(start);
-	  osc.stop(start + dur + 0.01);
+	  const stopTime = start + dur + 0.01;
+	  osc.stop(stopTime);
+	  
+	  // Store reference to this note
+	  const noteObject = { osc, gain };
+	  activeNotes.push(noteObject);
+	  
+	  // Clean up from array after it finishes naturally
+	  osc.onended = () => {
+	      activeNotes = activeNotes.filter(n => n !== noteObject);
+	  };
+      }
+
+      function stopAllNotes() {
+	  const now = ctx.currentTime;
+	  
+	  activeNotes.forEach(({ osc, gain }) => {
+	      try {
+		  // Quick fade out (e.g., 10ms) to prevent audio clicks/pops
+		  gain.gain.cancelScheduledValues(now);
+		  gain.gain.setValueAtTime(gain.gain.value, now);
+		  gain.gain.linearRampToValueAtTime(0, now + 0.01);
+		  
+		  // Stop the oscillator shortly after the fade
+		  osc.stop(now + 0.01);
+	      } catch (e) {
+		  // Handles cases where the node might have already stopped
+	      }
+	  });
+	  
+	  activeNotes = [];
       }
 
       // Read n notes from the C buffer and schedule them
@@ -76,17 +117,39 @@
 	  ensureAudio();
 	  Module.ccall('eval_lisp', null, ['string'],
                        ['(' + LISP_PACKAGE + '::js-start-loop)']);
+	  
 	  t0 = ctx.currentTime;
 	  tickTimer = setInterval(tick, TICK_MS);
       }
-   
+
+      function fastForward() {
+	  Module.ccall('eval_lisp', null, ['string'],
+		       ['(' + LISP_PACKAGE + '::js-start-loop)']);
+	  let h = 0;
+	  setInterval(() => {
+	      h += 1000;                       // 1 s of piece time per 5 ms
+	      console.log('horizon', h);       // last value before the abort = logical crash time
+	      generateNotes(h);
+	  }, 5);
+      }
+			      
       function stopLiminale() {
 	  clearInterval(tickTimer);
 	  tickTimer = null;
+	  stopAllNotes();
+	  Module.ccall('eval_lisp', null, ['string'],
+                       ['(' + LISP_PACKAGE + '::js-start-loop)']);
+      }
+
+      function setLiminaleSeed() {
+	  var userInput = document.getElementById("liminale-seed").value;
+	  Module.ccall('eval_lisp', null, ['string'],
+                       ['(' + LISP_PACKAGE + '::js-set-seed ' + userInput + ')']);
       }
 
       document.getElementById("start-liminale").onclick = startLiminale;
       document.getElementById("stop-liminale").onclick = stopLiminale;
+      document.getElementById("submit-seed").onclick = setLiminaleSeed;
 
     </script>
     

@@ -13,6 +13,7 @@
 ;; Ab hier mit emcc kompilieren.
 (ext:install-c-compiler)
 (setf c::*cc* "emcc"
+      c::*user-cc-flags* "-O0"
       c::*ar* "emar"
       c::*ranlib* "emranlib"
       c::*ecl-include-directory* (namestring (truename "~/ecl/ecl-wasm/"))
@@ -25,9 +26,10 @@
   '(
     ;; lyu/light
     "~/quicklisp/local-projects/layers-utils/src/package.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/paths.lsp"
     "~/quicklisp/local-projects/layers-utils/src/thingy.lsp"
     "~/quicklisp/local-projects/layers-utils/src/list-thingy.lsp"
-    "~/quicklisp/local-projects/layers-utils/src/pcg-copy.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/wichmann-hill.lsp"
     "~/quicklisp/local-projects/layers-utils/src/random.lsp"
     "~/quicklisp/local-projects/layers-utils/src/slippery-utils.lsp"
     "~/quicklisp/local-projects/layers-utils/src/utilities.lsp"
