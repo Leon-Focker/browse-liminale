@@ -7,25 +7,30 @@ Hosting my liminale system for live music generation in the Browser via an WASM 
 ```
 test-app/
 ├── README.md             
-├── test-app.asd          ASDF-System and dependencies.
+├── test-app.asd		ASDF-System and dependencies.
 ├── src/
-│   └── app.lsp           Lisp-Code for the app / JS interface.
+│   └── app.lsp			Lisp-Code for the app / JS interface.
+│   ├── wrapper.c         	C-Bridge between JavaScript and ECL.
+│   ├── pluck.dsp         	Faust DSP Code.
 ├── build/
-│   ├── build-wasm.lsp    load the system in ecl, compile each file, then compile the .a
-│   ├── build-wasm.sh     builds webpage/app.js and app.wasm.
-│   ├── wrapper.c         C-Bridge between JavaScript and ECL.
-│   └── out/              tmp files.
+│   ├── build-wasm.lsp		load the system in ecl, compile each file, then compile the .a
+│   ├── build-wasm.sh     	builds webpage/app.js and app.wasm.
+│   └── out/              	tmp files.
 └── webpage/
-    ├── index.html        The Test-Webpage.
-    └── app.js, app.wasm  The output from the WASM build.
+    ├── index.html		The Test-Webpage.
+    ├── dsp-module.wasm         The compiled dsp poly instrument (not included in repo).
+    ├── effect-module.wasm    	The compiled dsp effects (not included in repo).
+    ├── other .js and wasm      FaustWasm Api.
+    └── app.js, app.wasm        The compiled Lisp App (not included in repo).
+
 ```
 
 ## AI Notice
 
-The C and JS Code, as well as the .sh script were written with the help of generative AI, as I am too thick to understand everything that's happening there in every detail. I aim to replace these parts with proper solutions in the future.
+The Code in src/wrapper.c and webpage/index.html, as well as the .sh script were written with the help of generative AI, as I am too thick to understand everything that's happening there in every detail. I aim to replace these parts with proper solutions in the future.
 
 
-# Building
+# Building the Lisp Program
 
 ## Requirements
 
@@ -35,6 +40,7 @@ These need to be built and installed once per machine:
 - Host-ECL
 - ECL for Wasm (same version)
 - Quicklisp in ECL to load systems and dependencies.
+- faustwasm
 
 - All lisp files and packages for the program must be findable by ASDF, for example by living in ~/quicklisp/local-projects/
 
@@ -64,5 +70,11 @@ You can view the generated Page with:
 ```
 cd webpage
 python3 -m http.server
-```
+	```
 then open http://localhost:8000/.
+
+# Building the Faust DSP
+
+Follow the instructions for installation/Usage of the faustwasm framework here: https://github.com/grame-cncm/faustwasm.
+
+Then build the dsp Program using the ./build/build-dsp-wasm.sh script (adjust the path to the browse-liminale project set at the beginning of this script). 
