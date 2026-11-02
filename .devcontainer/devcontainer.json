@@ -1,0 +1,28 @@
+{
+  "name": "ECL + Emscripten",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "EMSCRIPTEN_VERSION": "6.0.11",
+      "ECL_VERSION": "26.5.5"
+    }
+  },
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,
+  "containerEnv": {
+    "ECL_SRC": "/opt/ecl",
+    "ECL_HOST": "/opt/ecl/ecl-host",
+    "ECL_WASM": "/opt/ecl/ecl-wasm"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "ECL WASM test page (python3 -m http.server)",
+      "onAutoForward": "notify"
+    }
+  }
+}

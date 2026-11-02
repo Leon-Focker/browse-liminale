@@ -6,3 +6,5 @@ webpage/app.js
 webpage/app.wasm
 webpage/pluck/
 webpage/sine/
+
+.idea/
