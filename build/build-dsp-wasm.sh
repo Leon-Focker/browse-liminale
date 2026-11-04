@@ -2,17 +2,22 @@
 set -euo pipefail
 
 PROJ=~/quicklisp/local-projects/browse-liminale
-DSP="$PROJ/src/pluck.dsp"
-OUT="$PROJ/build/out/faustwasm"
+OUT="$PROJ/build/out"
 WEB="$PROJ/webpage"
 
-rm -rf "$OUT"
-( cd ~/faustwasm && node scripts/faust2wasm.js "$DSP" "$OUT" -poly )
+# each instrument needs $PROJ/src/<name>.dsp
+INSTS=(pluck sine) # (pluck pad noise)
 
-cp "$OUT/dsp-module.wasm" "$OUT/dsp-meta.json" "$WEB/"
-if [ -f "$OUT/effect-module.wasm" ]; then
-  cp "$OUT/effect-module.wasm" "$OUT/effect-meta.json" "$WEB/"
-else
-  rm -f "$WEB/effect-module.wasm" "$WEB/effect-meta.json"
-fi
-echo "done: $WEB"
+for inst in "${INSTS[@]}"; do
+  rm -rf "$OUT/$inst"
+  ( cd ~/faustwasm && node scripts/faust2wasm.js "$PROJ/src/$inst.dsp" "$OUT/$inst")
+
+  mkdir -p "$WEB/$inst"
+  cp "$OUT/$inst/dsp-module.wasm" "$OUT/$inst/dsp-meta.json" "$WEB/$inst/"
+  if [ -f "$OUT/$inst/effect-module.wasm" ]; then
+    cp "$OUT/$inst/effect-module.wasm" "$OUT/$inst/effect-meta.json" "$WEB/$inst/"
+  else
+    rm -f "$WEB/$inst/effect-module.wasm" "$WEB/$inst/effect-meta.json"
+  fi
+  echo "built: $inst -> $WEB/$inst"
+done

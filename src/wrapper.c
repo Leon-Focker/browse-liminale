@@ -7,7 +7,7 @@ extern void init_browse_liminale(cl_object);
 
 static int ecl_ready = 0;
 
-#define FIELDS 4                      /* start-ms, dur-ms, freq, vel */
+#define FIELDS 6                      /* instr_nr, start-ms, dur-ms, freq, vel, delay_ms */
 
 static double *notes_buf = NULL;
 static int notes_cap = 0;             /* capacity in notes */

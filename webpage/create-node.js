@@ -57,7 +57,7 @@ const compileWasmModule = async (url) => {
  * @param {number} [bufferSize] - ScriptProcessorNode buffer size, ignored by AudioWorkletNode.
  * @returns {Promise<{ faustNode: FaustNode | null; dspMeta: FaustDspMeta }>} - An object containing the Faust audio node and the DSP metadata.
  */
-const createFaustNode = async (audioContext, dspName = "template", voices = 0, sp = false, bufferSize = 512) => {
+const createFaustNode = async (audioContext, dspName = "template", voices = 0, sp = false, bufferSize = 512, base = ".") => {
     // Set to true if the DSP has an effect
     const FAUST_DSP_HAS_EFFECT = true;
 
@@ -66,10 +66,10 @@ const createFaustNode = async (audioContext, dspName = "template", voices = 0, s
 
     // Load DSP metadata from JSON
     /** @type {FaustDspMeta} */
-    const dspMeta = await (await fetch("./dsp-meta.json")).json();
+    const dspMeta = await (await fetch(`${base}/dsp-meta.json`)).json();
 
     // Compile the DSP module from WebAssembly binary data
-    const dspModule = await compileWasmModule("./dsp-module.wasm");
+    const dspModule = await compileWasmModule(`${base}/dsp-module.wasm`);
 
     // Create an object representing Faust DSP with metadata and module
     /** @type {FaustDspDistribution} */
@@ -85,8 +85,8 @@ const createFaustNode = async (audioContext, dspName = "template", voices = 0, s
         faustDsp.mixerModule = await compileWasmModule("./mixer-module.wasm");
 
         if (FAUST_DSP_HAS_EFFECT) {
-            faustDsp.effectMeta = await (await fetch("./effect-meta.json")).json();
-            faustDsp.effectModule = await compileWasmModule("./effect-module.wasm");
+	    faustDsp.effectMeta = await (await fetch(`${base}/effect-meta.json`)).json();
+	    faustDsp.effectModule = await compileWasmModule(`${base}/effect-module.wasm`);
         }
 
         // Keep both backends behind the same closure so fallback recreates the

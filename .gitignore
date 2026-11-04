@@ -4,7 +4,5 @@
 build/out/
 webpage/app.js
 webpage/app.wasm
-webpage/dsp-module.wasm
-webpage/effect-module.wasm
-webpage/dsp-meta.json
-webpage/effect-meta.json
+webpage/pluck/
+webpage/sine/

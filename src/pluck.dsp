@@ -1,28 +1,28 @@
 import("stdfaust.lib");
 
-
-freq = hslider("freq", 440, 20, 5000, 0.01);
-gain = hslider("gain", 0.5, 0, 1, 0.01);
-gate = button("gate");
+// Notes are triggered when gate is set to 1. JS will set the gate to 0 shortly after to prepare for the next note. The dur argument should decide the length of the sounding note.
 
 freqoffset = 7.81;
-// delayseconds = hslider("delay", 0.15, 0.05, 0.4, 0.05);
-// sample and hold delay time:
-delayseconds = hslider("delay", 0.15, 0.05, 0.4, 0.001) : ba.sAndH(trigger);
 feedback   = 0.5;
-dur        = 0.5;
 
-trigger = gate > gate';
-env = en.ar(0.005, 0.5, trigger)^20;
+voice(id) = (synth(freq), synth(freq + freqoffset)) : par(i, 2, echo)
+with {
+    freq         = hslider("v%id/freq", 440, 20, 5000, 0.01);
+    gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
+    gate         = button("v%id/gate");
+    // dur          = hslider("v%id/dur", 0.5, 0.0, 3600.0, 0.01);
+    delayms = hslider("v%id/delay", 150, 50, 1000, 5);
 
-phase(f) = os.hs_phasor(1.0, f, trigger);
-sinosc(f, pm) = sin(2*ma.PI*phase(f) + pm);
-fm = sinosc(2*freq, 0);
+    trigger = gate > gate';
+    env     = en.ar(0.05, 0.5, trigger)^20;
 
-synth(f) = env * (fm + sinosc(f, env*fm));
+    phase(f)      = os.hs_phasor(1.0, f, trigger);
+    sinosc(f, pm) = sin(2*ma.PI*phase(f) + pm);
+    fm            = sinosc(2*freq, 0);
 
-echo = + ~ (@(ba.sec2samp(delayseconds) - 1) * (feedback));
+    synth(f) = (gain * env * (fm + sinosc(f, env*fm))) : control(gain);
 
-process = (synth(freq), synth(freq + freqoffset)) : par(i, 2, echo);
+    echo = + ~ (@(ba.sec2samp(delayms / 1000) - 1) * feedback);
+};
 
-effect = _,_;
+process = par(i, 4, voice(i)) :> _, _;
