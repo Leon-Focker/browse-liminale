@@ -1,6 +1,6 @@
 # Browse-Liminale
 
-Hosting my liminale system for live music generation in the Browser via an WASM app.
+Hosting my liminale system for live music generation in the Browser via a WASM app using mainly Lisp/ECL and Faust.
 
 ## Structure of this Project
 
@@ -18,10 +18,9 @@ test-app/
 │   └── out/              	tmp files.
 └── webpage/
     ├── index.html		The Test-Webpage.
-    ├── dsp-module.wasm         The compiled dsp poly instrument (not included in repo).
-    ├── effect-module.wasm    	The compiled dsp effects (not included in repo).
     ├── other .js and wasm      FaustWasm Api.
-    └── app.js, app.wasm        The compiled Lisp App (not included in repo).
+    ├── app.js, app.wasm        The compiled Lisp App (not included in repo).
+    └── pluck/                  Compiled dsp instruments are foudn in separate directories (not included in repo).
 
 ```
 
@@ -44,7 +43,7 @@ These need to be built and installed once per machine:
 
 - All lisp files and packages for the program must be findable by ASDF, for example by living in ~/quicklisp/local-projects/
 
-## Run
+## Build
 
 When ECL and Emscripten are installed, make sure these variables are set from the ecl dir (for example ~/ecl/):
 ```
@@ -66,6 +65,11 @@ chmod +x ./build/build-wasm.sh && ./build/build-wasm.sh
 
 This compiles the Lisp Code into WASM objects and bundles them into a library. build-wasm.lsp writes the compiled library to build/out/ (via the OUT_DIR environment variable set by build-wasm.sh). This library is then linked with the ECL runtime into app.js and app.wasm into ./webpage/
 
+To build the Faust DSP Instruments, install faustwasm (https://github.com/grame-cncm/faustwasm). Then call the build script (which assumes faustwasm to be found at ~/faustwasm).
+```
+chmod +x ./build/build-dsp-wasm.sh && ./build/build-dsp-wasm.sh
+```
+
 You can view the generated Page with:
 ```
 cd webpage
@@ -77,4 +81,4 @@ then open http://localhost:8000/.
 
 Follow the instructions for installation/Usage of the faustwasm framework here: https://github.com/grame-cncm/faustwasm.
 
-Then build the dsp Program using the ./build/build-dsp-wasm.sh script (adjust the path to the browse-liminale project set at the beginning of this script). 
+Then build the dsp Program using the ./build/build-dsp-wasm.sh script (adjust the path to the browse-liminale project set at the beginning of this script).
