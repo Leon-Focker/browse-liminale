@@ -1,0 +1,806 @@
+{
+    "name": "sine",
+    "filename": "sine",
+    "version": "2.90.19",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "library_list": [
+        "/usr/share/faust/stdfaust.lib",
+        "/usr/share/faust/signals.lib",
+        "/usr/share/faust/maths.lib",
+        "/usr/share/faust/platform.lib",
+        "/usr/share/faust/envelopes.lib",
+        "/usr/share/faust/basics.lib",
+        "/usr/share/faust/oscillators.lib"
+    ],
+    "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
+        "/share/faust",
+        "/usr/local/share/faust",
+        "/usr/share/faust",
+        "."
+    ],
+    "size": 263672,
+    "inputs": 0,
+    "outputs": 2,
+    "meta": [
+        {
+            "basics.lib/name": "Faust Basic Element Library"
+        },
+        {
+            "basics.lib/version": "1.23.6"
+        },
+        {
+            "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2"
+        },
+        {
+            "envelopes.lib/asr:author": "Yann Orlarey, Stéphane Letz"
+        },
+        {
+            "envelopes.lib/author": "GRAME"
+        },
+        {
+            "envelopes.lib/copyright": "GRAME"
+        },
+        {
+            "envelopes.lib/license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
+        },
+        {
+            "envelopes.lib/name": "Faust Envelope Library"
+        },
+        {
+            "envelopes.lib/version": "1.3.3"
+        },
+        {
+            "filename": "sine"
+        },
+        {
+            "maths.lib/author": "GRAME"
+        },
+        {
+            "maths.lib/copyright": "GRAME"
+        },
+        {
+            "maths.lib/license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
+        },
+        {
+            "maths.lib/name": "Faust Math Library"
+        },
+        {
+            "maths.lib/version": "2.9.3"
+        },
+        {
+            "name": "sine"
+        },
+        {
+            "oscillators.lib/name": "Faust Oscillator Library"
+        },
+        {
+            "oscillators.lib/version": "1.9.5"
+        },
+        {
+            "platform.lib/name": "Generic Platform Library"
+        },
+        {
+            "platform.lib/version": "1.3.1"
+        },
+        {
+            "signals.lib/name": "Faust Routing Library"
+        },
+        {
+            "signals.lib/version": "1.8.0"
+        }
+    ],
+    "ui": [
+        {
+            "type": "vgroup",
+            "label": "sine",
+            "items": [
+                {
+                    "type": "hslider",
+                    "label": "v0/dur",
+                    "varname": "fHslider0",
+                    "shortname": "v0_dur",
+                    "address": "/sine/v0_dur",
+                    "index": 262176,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v0/freq",
+                    "varname": "fHslider17",
+                    "shortname": "v0_freq",
+                    "address": "/sine/v0_freq",
+                    "index": 262968,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v0/gain",
+                    "varname": "fHslider1",
+                    "shortname": "v0_gain",
+                    "address": "/sine/v0_gain",
+                    "index": 262220,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v0/gate",
+                    "varname": "fButton0",
+                    "shortname": "v0_gate",
+                    "address": "/sine/v0_gate",
+                    "index": 262164
+                },
+                {
+                    "type": "hslider",
+                    "label": "v1/dur",
+                    "varname": "fHslider2",
+                    "shortname": "v1_dur",
+                    "address": "/sine/v1_dur",
+                    "index": 262252,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v1/freq",
+                    "varname": "fHslider19",
+                    "shortname": "v1_freq",
+                    "address": "/sine/v1_freq",
+                    "index": 263012,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v1/gain",
+                    "varname": "fHslider18",
+                    "shortname": "v1_gain",
+                    "address": "/sine/v1_gain",
+                    "index": 262996,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v1/gate",
+                    "varname": "fButton1",
+                    "shortname": "v1_gate",
+                    "address": "/sine/v1_gate",
+                    "index": 262240
+                },
+                {
+                    "type": "hslider",
+                    "label": "v10/dur",
+                    "varname": "fHslider11",
+                    "shortname": "v10_dur",
+                    "address": "/sine/v10_dur",
+                    "index": 262684,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v10/freq",
+                    "varname": "fHslider37",
+                    "shortname": "v10_freq",
+                    "address": "/sine/v10_freq",
+                    "index": 263408,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v10/gain",
+                    "varname": "fHslider36",
+                    "shortname": "v10_gain",
+                    "address": "/sine/v10_gain",
+                    "index": 263392,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v10/gate",
+                    "varname": "fButton10",
+                    "shortname": "v10_gate",
+                    "address": "/sine/v10_gate",
+                    "index": 262672
+                },
+                {
+                    "type": "hslider",
+                    "label": "v11/dur",
+                    "varname": "fHslider12",
+                    "shortname": "v11_dur",
+                    "address": "/sine/v11_dur",
+                    "index": 262732,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v11/freq",
+                    "varname": "fHslider39",
+                    "shortname": "v11_freq",
+                    "address": "/sine/v11_freq",
+                    "index": 263452,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v11/gain",
+                    "varname": "fHslider38",
+                    "shortname": "v11_gain",
+                    "address": "/sine/v11_gain",
+                    "index": 263436,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v11/gate",
+                    "varname": "fButton11",
+                    "shortname": "v11_gate",
+                    "address": "/sine/v11_gate",
+                    "index": 262720
+                },
+                {
+                    "type": "hslider",
+                    "label": "v12/dur",
+                    "varname": "fHslider13",
+                    "shortname": "v12_dur",
+                    "address": "/sine/v12_dur",
+                    "index": 262780,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v12/freq",
+                    "varname": "fHslider41",
+                    "shortname": "v12_freq",
+                    "address": "/sine/v12_freq",
+                    "index": 263496,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v12/gain",
+                    "varname": "fHslider40",
+                    "shortname": "v12_gain",
+                    "address": "/sine/v12_gain",
+                    "index": 263480,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v12/gate",
+                    "varname": "fButton12",
+                    "shortname": "v12_gate",
+                    "address": "/sine/v12_gate",
+                    "index": 262768
+                },
+                {
+                    "type": "hslider",
+                    "label": "v13/dur",
+                    "varname": "fHslider14",
+                    "shortname": "v13_dur",
+                    "address": "/sine/v13_dur",
+                    "index": 262828,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v13/freq",
+                    "varname": "fHslider43",
+                    "shortname": "v13_freq",
+                    "address": "/sine/v13_freq",
+                    "index": 263540,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v13/gain",
+                    "varname": "fHslider42",
+                    "shortname": "v13_gain",
+                    "address": "/sine/v13_gain",
+                    "index": 263524,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v13/gate",
+                    "varname": "fButton13",
+                    "shortname": "v13_gate",
+                    "address": "/sine/v13_gate",
+                    "index": 262816
+                },
+                {
+                    "type": "hslider",
+                    "label": "v14/dur",
+                    "varname": "fHslider15",
+                    "shortname": "v14_dur",
+                    "address": "/sine/v14_dur",
+                    "index": 262876,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v14/freq",
+                    "varname": "fHslider45",
+                    "shortname": "v14_freq",
+                    "address": "/sine/v14_freq",
+                    "index": 263584,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v14/gain",
+                    "varname": "fHslider44",
+                    "shortname": "v14_gain",
+                    "address": "/sine/v14_gain",
+                    "index": 263568,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v14/gate",
+                    "varname": "fButton14",
+                    "shortname": "v14_gate",
+                    "address": "/sine/v14_gate",
+                    "index": 262864
+                },
+                {
+                    "type": "hslider",
+                    "label": "v15/dur",
+                    "varname": "fHslider16",
+                    "shortname": "v15_dur",
+                    "address": "/sine/v15_dur",
+                    "index": 262924,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v15/freq",
+                    "varname": "fHslider47",
+                    "shortname": "v15_freq",
+                    "address": "/sine/v15_freq",
+                    "index": 263628,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v15/gain",
+                    "varname": "fHslider46",
+                    "shortname": "v15_gain",
+                    "address": "/sine/v15_gain",
+                    "index": 263612,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v15/gate",
+                    "varname": "fButton15",
+                    "shortname": "v15_gate",
+                    "address": "/sine/v15_gate",
+                    "index": 262912
+                },
+                {
+                    "type": "hslider",
+                    "label": "v2/dur",
+                    "varname": "fHslider3",
+                    "shortname": "v2_dur",
+                    "address": "/sine/v2_dur",
+                    "index": 262300,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v2/freq",
+                    "varname": "fHslider21",
+                    "shortname": "v2_freq",
+                    "address": "/sine/v2_freq",
+                    "index": 263056,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v2/gain",
+                    "varname": "fHslider20",
+                    "shortname": "v2_gain",
+                    "address": "/sine/v2_gain",
+                    "index": 263040,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v2/gate",
+                    "varname": "fButton2",
+                    "shortname": "v2_gate",
+                    "address": "/sine/v2_gate",
+                    "index": 262288
+                },
+                {
+                    "type": "hslider",
+                    "label": "v3/dur",
+                    "varname": "fHslider4",
+                    "shortname": "v3_dur",
+                    "address": "/sine/v3_dur",
+                    "index": 262348,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v3/freq",
+                    "varname": "fHslider23",
+                    "shortname": "v3_freq",
+                    "address": "/sine/v3_freq",
+                    "index": 263100,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v3/gain",
+                    "varname": "fHslider22",
+                    "shortname": "v3_gain",
+                    "address": "/sine/v3_gain",
+                    "index": 263084,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v3/gate",
+                    "varname": "fButton3",
+                    "shortname": "v3_gate",
+                    "address": "/sine/v3_gate",
+                    "index": 262336
+                },
+                {
+                    "type": "hslider",
+                    "label": "v4/dur",
+                    "varname": "fHslider5",
+                    "shortname": "v4_dur",
+                    "address": "/sine/v4_dur",
+                    "index": 262396,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v4/freq",
+                    "varname": "fHslider25",
+                    "shortname": "v4_freq",
+                    "address": "/sine/v4_freq",
+                    "index": 263144,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v4/gain",
+                    "varname": "fHslider24",
+                    "shortname": "v4_gain",
+                    "address": "/sine/v4_gain",
+                    "index": 263128,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v4/gate",
+                    "varname": "fButton4",
+                    "shortname": "v4_gate",
+                    "address": "/sine/v4_gate",
+                    "index": 262384
+                },
+                {
+                    "type": "hslider",
+                    "label": "v5/dur",
+                    "varname": "fHslider6",
+                    "shortname": "v5_dur",
+                    "address": "/sine/v5_dur",
+                    "index": 262444,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v5/freq",
+                    "varname": "fHslider27",
+                    "shortname": "v5_freq",
+                    "address": "/sine/v5_freq",
+                    "index": 263188,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v5/gain",
+                    "varname": "fHslider26",
+                    "shortname": "v5_gain",
+                    "address": "/sine/v5_gain",
+                    "index": 263172,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v5/gate",
+                    "varname": "fButton5",
+                    "shortname": "v5_gate",
+                    "address": "/sine/v5_gate",
+                    "index": 262432
+                },
+                {
+                    "type": "hslider",
+                    "label": "v6/dur",
+                    "varname": "fHslider7",
+                    "shortname": "v6_dur",
+                    "address": "/sine/v6_dur",
+                    "index": 262492,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v6/freq",
+                    "varname": "fHslider29",
+                    "shortname": "v6_freq",
+                    "address": "/sine/v6_freq",
+                    "index": 263232,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v6/gain",
+                    "varname": "fHslider28",
+                    "shortname": "v6_gain",
+                    "address": "/sine/v6_gain",
+                    "index": 263216,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v6/gate",
+                    "varname": "fButton6",
+                    "shortname": "v6_gate",
+                    "address": "/sine/v6_gate",
+                    "index": 262480
+                },
+                {
+                    "type": "hslider",
+                    "label": "v7/dur",
+                    "varname": "fHslider8",
+                    "shortname": "v7_dur",
+                    "address": "/sine/v7_dur",
+                    "index": 262540,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v7/freq",
+                    "varname": "fHslider31",
+                    "shortname": "v7_freq",
+                    "address": "/sine/v7_freq",
+                    "index": 263276,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v7/gain",
+                    "varname": "fHslider30",
+                    "shortname": "v7_gain",
+                    "address": "/sine/v7_gain",
+                    "index": 263260,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v7/gate",
+                    "varname": "fButton7",
+                    "shortname": "v7_gate",
+                    "address": "/sine/v7_gate",
+                    "index": 262528
+                },
+                {
+                    "type": "hslider",
+                    "label": "v8/dur",
+                    "varname": "fHslider9",
+                    "shortname": "v8_dur",
+                    "address": "/sine/v8_dur",
+                    "index": 262588,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v8/freq",
+                    "varname": "fHslider33",
+                    "shortname": "v8_freq",
+                    "address": "/sine/v8_freq",
+                    "index": 263320,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v8/gain",
+                    "varname": "fHslider32",
+                    "shortname": "v8_gain",
+                    "address": "/sine/v8_gain",
+                    "index": 263304,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v8/gate",
+                    "varname": "fButton8",
+                    "shortname": "v8_gate",
+                    "address": "/sine/v8_gate",
+                    "index": 262576
+                },
+                {
+                    "type": "hslider",
+                    "label": "v9/dur",
+                    "varname": "fHslider10",
+                    "shortname": "v9_dur",
+                    "address": "/sine/v9_dur",
+                    "index": 262636,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 3600,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v9/freq",
+                    "varname": "fHslider35",
+                    "shortname": "v9_freq",
+                    "address": "/sine/v9_freq",
+                    "index": 263364,
+                    "init": 440,
+                    "min": 20,
+                    "max": 5000,
+                    "step": 0.01
+                },
+                {
+                    "type": "hslider",
+                    "label": "v9/gain",
+                    "varname": "fHslider34",
+                    "shortname": "v9_gain",
+                    "address": "/sine/v9_gain",
+                    "index": 263348,
+                    "init": 0.5,
+                    "min": 0,
+                    "max": 1,
+                    "step": 0.01
+                },
+                {
+                    "type": "button",
+                    "label": "v9/gate",
+                    "varname": "fButton9",
+                    "shortname": "v9_gate",
+                    "address": "/sine/v9_gate",
+                    "index": 262624
+                }
+            ]
+        }
+    ]
+}
