@@ -15,17 +15,36 @@ WEB="$(dirname "$HERE")/webpage"             # webpage/
 OUT="$HERE/out"                              # temporary files
 export OUT_DIR="$OUT"                        # for build-wasm.lsp: write the library to $OUT_DIR
 
-# 1. Provide nm for WASM objects (GNU nm cannot read WASM)
+# 1. Pull the Lisp dependencies into Quicklisp's local-projects
+LOCAL_PROJECTS="$HOME/quicklisp/local-projects"
+mkdir -p "$LOCAL_PROJECTS"
+
+pull_dependency() {
+  local name="$1" url="$2"
+  local dir="$LOCAL_PROJECTS/$name"
+  if [ -d "$dir/.git" ]; then
+    echo "Updating $name in $dir"
+    git -C "$dir" pull --ff-only
+  else
+    echo "Cloning $name into $dir"
+    git clone "$url" "$dir"
+  fi
+}
+
+pull_dependency layers-utils "https://github.com/Leon-Focker/layers-utils.git"
+pull_dependency liminale "https://github.com/Leon-Focker/liminale.git"
+
+# 2. Provide nm for WASM objects (GNU nm cannot read WASM)
 [ -x "$EMSDK/upstream/bin/llvm-nm" ] || { echo "Error: $EMSDK/upstream/bin/llvm-nm not found." >&2; exit 1; }
 mkdir -p "$OUT/bin"
 ln -sf "$EMSDK/upstream/bin/llvm-nm" "$OUT/bin/nm"
 export PATH="$OUT/bin:$PATH"
 
-# 2. Remove old native objects, otherwise they end up in the WASM archive
+# 3. Remove old native objects, otherwise they end up in the WASM archive
 rm -rf "$HOME/.cache/common-lisp"
 rm -f "$OUT"/lib*.a
 
-# 3. Compile the Lisp code to WASM objects and bundle them into a library
+# 4. Compile the Lisp code to WASM objects and bundle them into a library
 "$ECL_HOST/bin/ecl" --load "$HERE/build-wasm.lsp"
 
 LIB="$OUT/libbrowse-liminale.a"
@@ -35,7 +54,7 @@ if [ ! -f "$LIB" ]; then
   exit 1
 fi
 
-# 4. Link with the ECL runtime into app.js and app.wasm
+# 5. Link with the ECL runtime into app.js and app.wasm
 mkdir -p "$WEB"
 emcc "$SRC/wrapper.c" "$LIB" \
   "$ECL_WASM/libecl.a" "$ECL_WASM/libeclgc.a" "$ECL_WASM/libeclgmp.a" \

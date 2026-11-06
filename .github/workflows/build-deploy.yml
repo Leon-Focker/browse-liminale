@@ -1,0 +1,83 @@
+# Builds the WASM app inside the same image as the devcontainer and deploys
+# the webpage/ directory to the server via SSH.
+#
+# Deploying is only allowed from main and the pipeline dev branch
+# (feat/pipeline); every other ref (e.g. workflow_dispatch from a feature
+# branch) builds but skips the deploy step.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   SSH_PRIVATE_KEY  private key authorized on the server
+#   REMOTE_HOST      server hostname
+#   REMOTE_USER      SSH user on the server
+#   REMOTE_TARGET    target directory for the webpage on the server
+
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - feat/pipeline
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Do not run two deploys of the same branch in parallel.
+concurrency:
+  group: build-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # First run compiles ECL twice (host + wasm) and takes a long time;
+      # the GitHub Actions cache makes subsequent runs much faster.
+      - name: Build the devcontainer image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: .devcontainer/Dockerfile
+          push: false
+          load: true
+          tags: browse-liminale-builder:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Same procedure as in the devcontainer: register the project with
+      # Quicklisp/ASDF (post-create.sh), then run the build script, which
+      # also clones/updates layers-utils and liminale.
+      - name: Run the WASM build
+        run: |
+          docker run --rm \
+            -v "$PWD:/IdeaProjects/browse-liminale" \
+            -e CONTAINER_WORKSPACE_FOLDER=/IdeaProjects/browse-liminale \
+            -w /IdeaProjects/browse-liminale \
+            --entrypoint /bin/bash \
+            browse-liminale-builder:latest \
+            -lc 'bash .devcontainer/post-create.sh && ./build/build-wasm.sh'
+
+      - name: Check build output
+        run: |
+          ls -lh webpage/app.js webpage/app.wasm
+
+      - name: Deploy to server
+        if: >-
+          github.ref == 'refs/heads/main' ||
+          github.ref == 'refs/heads/feat/pipeline'
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          ARGS: "-avzr --delete"
+          SOURCE: "./webpage/"
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER }}
+          TARGET: ${{ secrets.REMOTE_TARGET }}
