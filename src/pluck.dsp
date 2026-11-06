@@ -20,7 +20,7 @@ with {
     sinosc(f, pm) = sin(2*ma.PI*phase(f) + pm);
     fm            = sinosc(2*freq, 0);
 
-    synth(f) = (gain * env * (fm + sinosc(f, env*fm))) : control(gain);
+    synth(f) = (gain * env * (fm + sinosc(f, env*fm))) : control(env);
 
     echo = + ~ (@(ba.sec2samp(delayms / 1000) - 1) * feedback);
 };

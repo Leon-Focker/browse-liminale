@@ -125,3 +125,17 @@ ENV ECL_SRC="${ECL_ROOT}" \
     PATH="/opt/ecl/ecl-host/bin:${PATH}"
 
 WORKDIR /workspaces
+
+# ---------------------------------------------------------------------------
+# Faust
+# ---------------------------------------------------------------------------
+
+ARG FAUSTWASM=/faustwasm
+
+RUN git clone --depth 1 https://github.com/grame-cncm/faustwasm.git ${FAUSTWASM} \
+    && cd ${FAUSTWASM} \
+    && npm install \
+    && npm run build
+
+# Runtime variable pointing at the faustwasm source
+ENV FAUSTWASM_SRC=${FAUSTWASM}

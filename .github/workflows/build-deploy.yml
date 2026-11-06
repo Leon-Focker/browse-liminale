@@ -63,7 +63,7 @@ jobs:
             -w /IdeaProjects/browse-liminale \
             --entrypoint /bin/bash \
             browse-liminale-builder:latest \
-            -lc 'bash .devcontainer/post-create.sh && ./build/build-wasm.sh'
+            -lc 'bash .devcontainer/post-create.sh && ./build/build-wasm.sh && ./build/build-dsp-wasm.sh'
 
       - name: Check build output
         run: |
