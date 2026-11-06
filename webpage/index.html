@@ -1,103 +1,41 @@
 <!doctype html>
 <html>
+  <head>
+    <!-- <link rel="stylesheet" type="text/css" href="main.css"> -->
+  </head>
   <body>
-    <h1>Listen to Liminale</h1>
+    <div>
+      <h1>Listen to Liminale</h1>
+      
+      <button id="start-liminale" disabled>Start Liminale!</button>
+      <button id="stop-liminale">Stop</button><br><br>
+      <label for="fname">Enter a Seed:</label>
+      <input type="text" id="liminale-seed" name="liminale-seed">
+      <button id="submit-seed" disabled>Set!</button><br><br>
+      
+      <button id="button-dsp">Test DSP</button>
 
-    <button id="start-liminale" disabled>Start Liminale!</button>
-    <button id="stop-liminale">Stop</button><br><br>
-    <label for="fname">Enter a Seed:</label>
-    <input type="text" id="liminale-seed" name="liminale-seed">
-    <button id="submit-seed" disabled>Set!</button><br><br>
+    </div>
 
-    <button id="button-dsp">Test DSP</button>
-
-    <script>
-      // Module is the Interface for the JS Runtime of the Lisp App.
-      // When the app has finished loading, this activates the start button.
-      var Module = {
-	  stdin: function () { return null; },
-	  onRuntimeInitialized: function () {
-	      document.getElementById('start-liminale').disabled = false;
-	      document.getElementById('submit-seed').disabled = false;
-	      generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
-	      notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
-	  }
-      };
-      var LISP_PACKAGE = 'liminale';
-
-      let ctx = null;
-      let generateNotes, notesBuffer;
-
-      const TICK_MS = 50;
-      const LOOKAHEAD_MS = 200;
-      let tickTimer = null;
-      let t0 = 0;
-
-      // Uses the AudioContext created in index.js
-      function ensureAudio() {
-	  ctx = window.audioContext;
-	  if (ctx.state === 'suspended') ctx.resume();
+    <script src="./index.js"></script>
+    <script>	
+      function test() {
+	  playNote(1, 400, 0.5, 500, {delay: 300});
+	  playNote(1, 500, 0.5, 500, {delay: 400});
+	  playNote(1, 600, 0.5, 500, {delay: 600});
       }
 
-      // Read n notes from the C buffer and schedule them.
-      // playNote() is defined in index.js.
-      function playBatch(n, baseTime) {
-	  if (n === 0) return;
-	  const p = notesBuffer() / 8;
-	  const arr = Module.HEAPF64.slice(p, p + n * 6);
-	  for (let i = 0; i < arr.length; i += 6) {
-	      const wait = Math.max(0, (baseTime + arr[i + 1] / 1000 - ctx.currentTime) * 1000);
-	      const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
-	      setTimeout(() => playNote(inst, freq, vel * 0.1, dur, {delay: del} ), wait);
-	  }
+      function setSeed() {
+	  var userInput = document.getElementById("liminale-seed").value;
+	  setLiminaleSeed(userInput);
       }
-
-      function tick() {
-	  try {
-	      const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
-	      playBatch(generateNotes(horizonMs), t0);
-	  } catch (e) {
-	      console.error(e);
-	      stopLiminale();
-	  }
-      }
-
-      function startLiminale() {
-	  // already running
-	  if (tickTimer !== null) return;
-	  ensureAudio();
-	  Module.ccall('eval_lisp', null, ['string'],
-                       ['(' + LISP_PACKAGE + '::js-start-loop)']);
-
-	  t0 = ctx.currentTime;
-	  tickTimer = setInterval(tick, TICK_MS);
-      }
-
-      function stopLiminale() {
-	clearInterval(tickTimer);
-	tickTimer = null;
-	muteAll();
-      }
-
-      function setLiminaleSeed() {
-	var userInput = document.getElementById("liminale-seed").value;
-	Module.ccall('eval_lisp', null, ['string'],
-        ['(' + LISP_PACKAGE + '::js-set-seed ' + userInput + ')']);
-	}
-	
-	function test() {
-	playNote(0, 400, 0.5, 500, {delay: 0.3});
-	playNote(0, 500, 0.5, 500, {delay: 0.4});
-	playNote(0, 600, 0.5, 500, {delay: 0.6});
-	}
-
+      
       document.getElementById("start-liminale").onclick = startLiminale;
       document.getElementById("stop-liminale").onclick = stopLiminale;
-      document.getElementById("submit-seed").onclick = setLiminaleSeed;
+      document.getElementById("submit-seed").onclick = setSeed;
 
     </script>
 
     <script src="app.js"></script>
-    <script src="./index.js"></script>
   </body>
 </html>

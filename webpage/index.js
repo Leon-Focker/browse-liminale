@@ -1,12 +1,17 @@
-// API FOR DSP CODE
+// API FOR DSP CODE AND LISP
 //
 // Each instrument is ONE mono Faust node that contains all voices (par in the DSP).
 // Poly MIDI nodes do automatic voice scheduling but don't allow per-voice parameters,
 // so voices are assigned here in JS and addressed by parameter path (/<name>/v<N>_<param>).
 
+var LISP_PACKAGE = 'liminale';
+const TICK_MS = 50;
+const LOOKAHEAD_MS = 200;
+
 // Array that maps idx to name of the instrument and its number of voices (must match the dsp code).
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
+    { name: "pluck", voices: 4 },
     { name: "pluck", voices: 4 },
     // { name: "pad",  voices: 8 },
 ];
@@ -64,3 +69,79 @@ window.dspReady = (async () => {
     }
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
 })();
+
+
+
+// LISP API CODE
+
+
+// Module is the Interface for the JS Runtime of the Lisp App.
+// When the app has finished loading, this activates the start button.
+var Module = {
+    stdin: function () { return null; },
+    onRuntimeInitialized: function () {
+	document.getElementById('start-liminale').disabled = false;
+	document.getElementById('submit-seed').disabled = false;
+	generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
+	notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
+    }
+};
+
+let ctx = null;
+let generateNotes, notesBuffer;
+
+let tickTimer = null;
+let t0 = 0;
+
+function ensureAudio() {
+    ctx = window.audioContext;
+    if (ctx.state === 'suspended') ctx.resume();
+}
+
+// Read n notes from the C buffer and schedule them.
+// playNote() is defined in index.js.
+function playBatch(n, baseTime) {
+    if (n === 0) return;
+    const p = notesBuffer() / 8;
+    const arr = Module.HEAPF64.slice(p, p + n * 6);
+    for (let i = 0; i < arr.length; i += 6) {
+	const wait = Math.max(0, (baseTime + arr[i + 1] / 1000 - ctx.currentTime) * 1000);
+	const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
+	setTimeout(() => playNote(0, freq, vel * 0.05, dur, {delay: del} ), wait);
+	setTimeout(() => playNote(1, freq, vel * 0.1, dur, {delay: del} ), wait);
+    }
+}
+
+function tick() {
+    try {
+	const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
+	playBatch(generateNotes(horizonMs), t0);
+    } catch (e) {
+	console.error(e);
+	stopLiminale();
+    }
+}
+
+function startLiminale() {
+    // already running
+    if (tickTimer !== null) return;
+    ensureAudio();
+    Module.ccall('eval_lisp', null, ['string'],
+                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    
+    t0 = ctx.currentTime;
+    tickTimer = setInterval(tick, TICK_MS);
+}
+
+function stopLiminale() {
+    clearInterval(tickTimer);
+    tickTimer = null;
+    muteAll();
+}
+
+function setLiminaleSeed(seed) {
+    Module.ccall('eval_lisp', null, ['string'],
+		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
+}
+
+// EOF index.js
