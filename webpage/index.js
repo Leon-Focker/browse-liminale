@@ -19,7 +19,7 @@ const INSTRUMENTS = [
 const allInstrumentNodes = {};
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-const audioContext = new AudioCtx({ latencyHint: "interactive" });
+const audioContext = new AudioCtx({ latencyHint: "playback" });
 window.audioContext = audioContext;
 
 // Play one note on an instrument.
