@@ -91,6 +91,8 @@ RUN set -eux; \
 # binaryen 133's --spill-pointers pass cannot locate the stack pointer.
 
 ARG WASM_EH_FLAGS="-fwasm-exceptions -sSUPPORT_LONGJMP=wasm"
+ENV EMCC_CFLAGS="${WASM_EH_FLAGS}"
+ENV WASM_EH_FLAGS="${WASM_EH_FLAGS}"
 
 RUN set -eux; \
     EMSDK_QUIET=1 . /emsdk/emsdk_env.sh; \
@@ -98,8 +100,7 @@ RUN set -eux; \
     rm -rf build Makefile; \
     export ECL_TO_RUN="${ECL_ROOT}/ecl-host/bin/ecl"; \
     emconfigure env HOST_CC=/usr/bin/gcc HOST_CXX=/usr/bin/g++ \
- 	CFLAGS="-g -O2 ${WASM_EH_FLAGS}" \	
-	LDFLAGS="--profiling-funcs ${WASM_EH_FLAGS}" ./configure \
+        LDFLAGS=--profiling-funcs ./configure \
         --host=wasm32-unknown-emscripten \
         --build="$(gcc -dumpmachine)" \
         --with-cross-config="${ECL_ROOT}/ecl-src/src/util/wasm32-unknown-emscripten.cross_config" \
