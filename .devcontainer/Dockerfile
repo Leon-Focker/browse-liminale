@@ -89,6 +89,11 @@ RUN set -eux; \
 # tools. ECL's bundled GMP needs such a compiler for its generators.
 # --profiling-funcs keeps a name section in the wasm module; without it,
 # binaryen 133's --spill-pointers pass cannot locate the stack pointer.
+
+ARG WASM_EH_FLAGS="-fwasm-exceptions -sSUPPORT_LONGJMP=wasm"
+ENV EMCC_CFLAGS="${WASM_EH_FLAGS}"
+ENV WASM_EH_FLAGS="${WASM_EH_FLAGS}"
+
 RUN set -eux; \
     EMSDK_QUIET=1 . /emsdk/emsdk_env.sh; \
     cd "${ECL_ROOT}/ecl-src"; \
@@ -136,6 +141,8 @@ RUN git clone --depth 1 https://github.com/grame-cncm/faustwasm.git ${FAUSTWASM}
     && cd ${FAUSTWASM} \
     && npm install \
     && npm run build
+    
+RUN chmod -R a+rwX ${FAUSTWASM}
 
 # Runtime variable pointing at the faustwasm source
 ENV FAUSTWASM_SRC=${FAUSTWASM}

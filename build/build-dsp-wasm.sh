@@ -7,11 +7,11 @@ WEB="$PROJ/webpage"
 FAUST="${FAUSTWASM_SRC:-$HOME/faustwasm}"
 
 # each instrument needs $PROJ/src/<name>.dsp
-INSTS=(pluck sine) # (pluck pad noise)
+INSTS=(pluck sine pad) # (pluck pad noise)
 
 for inst in "${INSTS[@]}"; do
   rm -rf "$OUT/$inst"
-  ( cd "${FAUST}" && node scripts/faust2wasm.js "$PROJ/src/$inst.dsp" "$OUT/$inst")
+  ( cd "${FAUST}" && node scripts/faust2wasm.js "$PROJ/src/$inst.dsp" "$OUT/$inst" -ftz 2)
 
   mkdir -p "$WEB/$inst"
   cp "$OUT/$inst/dsp-module.wasm" "$OUT/$inst/dsp-meta.json" "$WEB/$inst/"

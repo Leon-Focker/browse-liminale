@@ -13,7 +13,7 @@
 ;; Ab hier mit emcc kompilieren.
 (ext:install-c-compiler)
 (setf c::*cc* "emcc"
-      c::*user-cc-flags* "-O0"
+      c::*user-cc-flags* (format nil "-O0 ~a" (ext:getenv "WASM_EH_FLAGS"))
       c::*ar* "emar"
       c::*ranlib* "emranlib"
       c::*ecl-include-directory* (namestring (truename "~/ecl/ecl-wasm/"))
@@ -46,6 +46,9 @@
     "~/quicklisp/local-projects/liminale/src/notes.lsp"
     "~/quicklisp/local-projects/liminale/src/real-time.lsp"
     "~/quicklisp/local-projects/liminale/src/piano.lsp"
+    "~/quicklisp/local-projects/liminale/src/pad.lsp"
+    "~/quicklisp/local-projects/liminale/src/contemplative.lsp"
+    "~/quicklisp/local-projects/liminale/src/noise.lsp"
     "~/quicklisp/local-projects/browse-liminale/src/browse-liminale-app.lsp"))
 
 (defparameter *objs*

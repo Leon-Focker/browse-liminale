@@ -9,6 +9,9 @@ set -euo pipefail
 command -v emcc >/dev/null || { echo "Error: emcc not found. First run: source ~/path/to/emsdk/emsdk_env.sh" >&2; exit 1; }
 : "${EMSDK:?EMSDK is not set. First run: source ~/path/to/emsdk/emsdk_env.sh}"
 
+WASM_EH_FLAGS="${WASM_EH_FLAGS:--fwasm-exceptions -sSUPPORT_LONGJMP=wasm}"
+export WASM_EH_FLAGS
+
 HERE="$(cd "$(dirname "$0")" && pwd)"        # build/
 SRC="$(dirname "$HERE")/src"                 # src/
 WEB="$(dirname "$HERE")/webpage"             # webpage/
@@ -56,7 +59,7 @@ fi
 
 # 5. Link with the ECL runtime into app.js and app.wasm
 mkdir -p "$WEB"
-emcc "$SRC/wrapper.c" "$LIB" \
+emcc $WASM_EH_FLAGS "$SRC/wrapper.c" "$LIB" \
   "$ECL_WASM/libecl.a" "$ECL_WASM/libeclgc.a" "$ECL_WASM/libeclgmp.a" \
   -I"$ECL_WASM" -o "$WEB/app.js" \
   -sSTACK_SIZE=1048576 \
