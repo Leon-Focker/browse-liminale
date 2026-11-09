@@ -74,7 +74,7 @@ You can view the generated Page with:
 ```
 cd webpage
 python3 -m http.server
-	```
+```
 then open http://localhost:8000/.
 
 # Building the Faust DSP
@@ -82,3 +82,20 @@ then open http://localhost:8000/.
 Follow the instructions for installation/Usage of the faustwasm framework here: https://github.com/grame-cncm/faustwasm.
 
 Then build the dsp Program using the ./build/build-dsp-wasm.sh script (adjust the path to the browse-liminale project set at the beginning of this script).
+
+# Docker
+
+All of the build instructions above can alternatively be done automatically within the Docker Container. On WSL with podman this could be done like this:
+
+Start the container
+
+```
+devcontainer up --workspace-folder . --docker-path podman --remove-existing-container
+```
+
+Run the build scripts in the container:
+
+```
+devcontainer exec --workspace-folder . --docker-path podman ./build/build-wasm.sh
+```
+

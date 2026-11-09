@@ -141,6 +141,8 @@ RUN git clone --depth 1 https://github.com/grame-cncm/faustwasm.git ${FAUSTWASM}
     && cd ${FAUSTWASM} \
     && npm install \
     && npm run build
+    
+RUN chmod -R a+rwX ${FAUSTWASM}
 
 # Runtime variable pointing at the faustwasm source
 ENV FAUSTWASM_SRC=${FAUSTWASM}
