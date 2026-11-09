@@ -12,7 +12,7 @@ const LOOKAHEAD_MS = 200;
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
     { name: "pluck", voices: 4 },
-    { name: "pluck", voices: 4 },
+    { name: "pad", voices: 8 }
     // { name: "pad",  voices: 8 },
 ];
 
@@ -26,6 +26,7 @@ window.audioContext = audioContext;
 // inst: index in INSTRUMENTS
 // params: per-note controls, e.g. { delay: 0.3 }
 window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}) => {
+    if (!INSTRUMENTS[inst]) return;
     const { name } = INSTRUMENTS[inst];
     const instrument = allInstrumentNodes[name];
     if (!instrument) return;
@@ -107,8 +108,9 @@ function playBatch(n, baseTime) {
     for (let i = 0; i < arr.length; i += 6) {
 	const wait = Math.max(0, (baseTime + arr[i + 1] / 1000 - ctx.currentTime) * 1000);
 	const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
-	setTimeout(() => playNote(0, freq, vel * 0.05, dur, {delay: del} ), wait);
-	setTimeout(() => playNote(1, freq, vel * 0.1, dur, {delay: del} ), wait);
+	setTimeout(() => playNote(inst, freq, vel / 3, dur, {delay: del} ), wait);
+	// setTimeout(() => playNote(1, freq, vel * 0.1, dur, {delay: del} ), wait);
+	// setTimeout(() => visNote(dur/1000), wait);
     }
 }
 

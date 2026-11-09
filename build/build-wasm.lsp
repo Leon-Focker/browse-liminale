@@ -46,6 +46,9 @@
     "~/quicklisp/local-projects/liminale/src/notes.lsp"
     "~/quicklisp/local-projects/liminale/src/real-time.lsp"
     "~/quicklisp/local-projects/liminale/src/piano.lsp"
+    "~/quicklisp/local-projects/liminale/src/pad.lsp"
+    "~/quicklisp/local-projects/liminale/src/contemplative.lsp"
+    "~/quicklisp/local-projects/liminale/src/noise.lsp"
     "~/quicklisp/local-projects/browse-liminale/src/browse-liminale-app.lsp"))
 
 (defparameter *objs*
