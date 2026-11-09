@@ -4,12 +4,12 @@ import("stdfaust.lib");
 
 nfiles = 29;
 files = soundfile("son[url:{
-'sndfiles/BASIC_03.wav';'sndfiles/BASIC_04.wav';'sndfiles/BASIC_05.wav';'sndfiles/BASIC_06.wav';'sndfiles/BASIC_07.wav';
-'sndfiles/BASIC_08.wav';'sndfiles/BASIC_09.wav';'sndfiles/BASIC_10.wav';'sndfiles/BASIC_11.wav';'sndfiles/BASIC_13.wav';
-'sndfiles/BASIC_14.wav';'sndfiles/BASIC_15.wav';'sndfiles/BASIC_16.wav';'sndfiles/BASIC_17.wav';'sndfiles/BASIC_18.wav';
-'sndfiles/BASIC_19.wav';'sndfiles/BASIC_20.wav';'sndfiles/BASIC_21.wav';'sndfiles/BASIC_22.wav';'sndfiles/BASIC_23.wav';
-'sndfiles/DOUBLE_01.wav';'sndfiles/DOUBLE_03.wav';'sndfiles/DOUBLE_04.wav';'sndfiles/DOUBLE_05.wav';'sndfiles/DOUBLE_06.wav';
-'sndfiles/DOUBLE_07.wav';'sndfiles/DOUBLE_08.wav';'sndfiles/DOUBLE_09.wav';'sndfiles/DOUBLE_10.wav'
+'sndfiles/BASIC_03.mp3';'sndfiles/BASIC_04.mp3';'sndfiles/BASIC_05.mp3';'sndfiles/BASIC_06.mp3';'sndfiles/BASIC_07.mp3';
+'sndfiles/BASIC_08.mp3';'sndfiles/BASIC_09.mp3';'sndfiles/BASIC_10.mp3';'sndfiles/BASIC_11.mp3';'sndfiles/BASIC_13.mp3';
+'sndfiles/BASIC_14.mp3';'sndfiles/BASIC_15.mp3';'sndfiles/BASIC_16.mp3';'sndfiles/BASIC_17.mp3';'sndfiles/BASIC_18.mp3';
+'sndfiles/BASIC_19.mp3';'sndfiles/BASIC_20.mp3';'sndfiles/BASIC_21.mp3';'sndfiles/BASIC_22.mp3';'sndfiles/BASIC_23.mp3';
+'sndfiles/DOUBLE_01.mp3';'sndfiles/DOUBLE_03.mp3';'sndfiles/DOUBLE_04.mp3';'sndfiles/DOUBLE_05.mp3';'sndfiles/DOUBLE_06.mp3';
+'sndfiles/DOUBLE_07.mp3';'sndfiles/DOUBLE_08.mp3';'sndfiles/DOUBLE_09.mp3';'sndfiles/DOUBLE_10.mp3'
 }]", 2);
 
 voice(id) = synth(freq) : _,_
