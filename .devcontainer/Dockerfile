@@ -89,13 +89,17 @@ RUN set -eux; \
 # tools. ECL's bundled GMP needs such a compiler for its generators.
 # --profiling-funcs keeps a name section in the wasm module; without it,
 # binaryen 133's --spill-pointers pass cannot locate the stack pointer.
+
+ARG WASM_EH_FLAGS="-fwasm-exceptions -sSUPPORT_LONGJMP=wasm"
+
 RUN set -eux; \
     EMSDK_QUIET=1 . /emsdk/emsdk_env.sh; \
     cd "${ECL_ROOT}/ecl-src"; \
     rm -rf build Makefile; \
     export ECL_TO_RUN="${ECL_ROOT}/ecl-host/bin/ecl"; \
     emconfigure env HOST_CC=/usr/bin/gcc HOST_CXX=/usr/bin/g++ \
-        LDFLAGS=--profiling-funcs ./configure \
+ 	CFLAGS="-g -O2 ${WASM_EH_FLAGS}" \	
+	LDFLAGS="--profiling-funcs ${WASM_EH_FLAGS}" ./configure \
         --host=wasm32-unknown-emscripten \
         --build="$(gcc -dumpmachine)" \
         --with-cross-config="${ECL_ROOT}/ecl-src/src/util/wasm32-unknown-emscripten.cross_config" \

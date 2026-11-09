@@ -13,7 +13,7 @@
 ;; Ab hier mit emcc kompilieren.
 (ext:install-c-compiler)
 (setf c::*cc* "emcc"
-      c::*user-cc-flags* "-O0"
+      c::*user-cc-flags* (format nil "-O0 ~a" (ext:getenv "WASM_EH_FLAGS"))
       c::*ar* "emar"
       c::*ranlib* "emranlib"
       c::*ecl-include-directory* (namestring (truename "~/ecl/ecl-wasm/"))
