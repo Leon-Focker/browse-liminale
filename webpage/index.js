@@ -25,6 +25,8 @@ window.audioContext = audioContext;
 // Play one note on an instrument.
 // inst: index in INSTRUMENTS
 // params: per-note controls, e.g. { delay: 0.3 }
+let noteCounter = 0;
+
 window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}) => {
     if (!INSTRUMENTS[inst]) return;
     const { name } = INSTRUMENTS[inst];
@@ -43,10 +45,10 @@ window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}) => {
     instrument.node.setParamValue(`${param}_gain`, gain);
     for (const [k, val] of Object.entries(params))
         instrument.node.setParamValue(`${param}_${k}`, val);
-    instrument.node.setParamValue(`${param}_gate`, 1);   // always last
 
-    // gate is only a trigger pulse: reset it after 10 ms
-    setTimeout(() => instrument.node.setParamValue(`${param}_gate`, 0), 10);
+    noteCounter = (noteCounter + 1) % 1024;
+    instrument.node.setParamValue(`${param}_nid`, noteCounter);  // always last
+
 };
 
 // Set the gain of all voices to 0 and mark them as free.
@@ -110,8 +112,6 @@ function playBatch(n, baseTime) {
 	const wait = Math.max(0, (baseTime + arr[i + 1] / 1000 - ctx.currentTime) * 1000);
 	const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
 	setTimeout(() => playNote(inst, freq, vel / 3, dur, {delay: del} ), wait);
-	// setTimeout(() => playNote(1, freq, vel * 0.1, dur, {delay: del} ), wait);
-	setTimeout(() => visNote(dur/1000), wait);
     }
 }
 
@@ -129,10 +129,12 @@ function startLiminale() {
     // already running
     if (tickTimer !== null) return;
     ensureAudio();
+
     Module.ccall('eval_lisp', null, ['string'],
                  ['(' + LISP_PACKAGE + '::js-start-loop)']);
     
     t0 = ctx.currentTime;
+    // tick();
     tickTimer = setInterval(tick, TICK_MS);
 }
 

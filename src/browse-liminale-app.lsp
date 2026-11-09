@@ -26,7 +26,9 @@
 	  (note-start note)
 	  (note-duration note)
 	  (note-freq note)
-	  (note-velocity note)
+	  (case (note-type note)
+	    (:pad 1)
+	    (t (note-velocity note)))
 	  (scale-until-in-range (note-duration note) 200 450 3))))
 
 (defun js-generate-notes-until (horizon-ms)

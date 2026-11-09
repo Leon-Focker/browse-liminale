@@ -1,15 +1,15 @@
 import("stdfaust.lib");
 
-// Notes are triggered when gate is set to 1. JS will set the gate to 0 shortly after to prepare for the next note. The dur argument should decide the length of the sounding note.
+// Notes are triggered when nid changes. JS increments nid (mod 1024) once per note, so no gate reset is needed. The dur argument decides the length of the sounding note.
 
 voice(id) = (synth(freq)) <: _,_
 with {
     freq         = hslider("v%id/freq", 440, 20, 5000, 0.01);
     gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
-    gate         = button("v%id/gate");
+    nid          = hslider("v%id/nid", 0, 0, 1023, 1);
     dur          = hslider("v%id/dur", 0.5, 0.0, 3600.0, 0.01);
 
-    trigger = gate > gate';
+    trigger = nid != nid';
     env_trig = ba.countdown(ba.sec2samp(dur), trigger) > 0;
 
     env     = en.asr(0.05, 1.0, 0.1, env_trig);
