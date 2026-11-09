@@ -118,7 +118,8 @@ function playBatch(n, baseTime) {
 function tick() {
     try {
 	const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
-	playBatch(generateNotes(horizonMs), t0);
+	//playBatch(generateNotes(horizonMs), t0);
+	playNote(0, 220 + Math.random()*400, 0.2, 400);
     } catch (e) {
 	console.error(e);
 	stopLiminale();
@@ -129,10 +130,11 @@ function startLiminale() {
     // already running
     if (tickTimer !== null) return;
     ensureAudio();
-    Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    // Module.ccall('eval_lisp', null, ['string'],
+    //              ['(' + LISP_PACKAGE + '::js-start-loop)']);
     
     t0 = ctx.currentTime;
+    tick();
     tickTimer = setInterval(tick, TICK_MS);
 }
 
@@ -142,9 +144,9 @@ function stopLiminale() {
     muteAll();
 }
 
-function setLiminaleSeed(seed) {
-    Module.ccall('eval_lisp', null, ['string'],
-		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
-}
+// function setLiminaleSeed(seed) {
+//     Module.ccall('eval_lisp', null, ['string'],
+// 		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
+// }
 
 // EOF index.js
