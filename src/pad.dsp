@@ -15,7 +15,6 @@ files = soundfile("son[url:{
 voice(id) = synth(freq) : _,_
 with {
     freq         = hslider("v%id/freq", 200, 20, 600, 10) / 2;
-    gain         = hslider("v%id/gain", 0.7, 0, 1.5, 0.01) : si.smoo;
     gate         = button("v%id/gate");
     dur          = hslider("v%id/dur", 15, 0.0, 36.0, 0.01);
     harmonics    = 3;
@@ -108,7 +107,7 @@ with {
 
     ampenvmain = ampenv(trigger);
 
-    synth(f) = sampler(f), (sines(f) <: _, _) :> _, _ : par(i, 2, *(gain) : *(ampenvmain) : control(ampenvmain * gain)) : _, _;
+    synth(f) = sampler(f), (sines(f) <: _, _) :> _, _ : par(i, 2, *(ampenvmain) : control(ampenvmain)) : _, _;
 };
 
 process = par(i, 8, voice(i)) :> _, _;
