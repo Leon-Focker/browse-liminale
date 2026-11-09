@@ -1,28 +1,70 @@
 <!doctype html>
 <html>
   <head>
-    <!-- <link rel="stylesheet" type="text/css" href="main.css"> -->
+    <title>Browse Liminale</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="main.css">
   </head>
   <body>
-    <div>
-      <h1>Listen to Liminale</h1>
-      
-      <button id="start-liminale" disabled>Start Liminale!</button>
-      <button id="stop-liminale">Stop</button><br><br>
-      <label for="fname">Enter a Seed:</label>
-      <input type="text" id="liminale-seed" name="liminale-seed">
-      <button id="submit-seed" disabled>Set!</button><br><br>
-      
-      <button id="button-dsp">Test DSP</button>
 
+    <div class="main">
+      <div class="buttons">
+	<h1>Listen to Liminale</h1>
+	<!-- <a href="#">Link</a> -->
+	<!-- <a href="#">Link</a> -->
+	<!-- <a href="#">Link</a> -->
+	
+	<button class="button" id="start-stop-liminale" disabled>Loading...</button>
+	<label for="fname">Seed-number:</label>
+	<input type="text" id="liminale-seed" name="liminale-seed">
+	<button class="button" id="submit-seed" disabled>Set</button>
+      </div>
+
+      <div class="visuals">
+	<h2>Visualizing...</h2>
+	<p>LALALA</p>
+
+      </div>
+      
+    
     </div>
-
     <script src="./index.js"></script>
-    <script>	
+
+    // console for (mobile) debugging, remove later:
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>eruda.init();</script>
+    
+    <script>
+
+      document.getElementById('start-stop-liminale').disabled = true;
+      Promise.all([lispReady, window.dspReady])
+        .then(() => {
+	    startButton = document.getElementById('start-stop-liminale');
+	    startButton.disabled = false;
+	    startButton.innerText = startButton.textContent = 'Start Liminale';
+	})
+        .catch(e => console.error("Startup failed:", e));
+      
       function test() {
 	  playNote(1, 400, 0.5, 500, {delay: 300});
 	  playNote(1, 500, 0.5, 500, {delay: 400});
 	  playNote(1, 600, 0.5, 500, {delay: 600});
+      }
+
+      let buttonState = false;
+      
+      function startStopLiminale() {
+	  let button = document.getElementById('start-stop-liminale');
+	  
+	  if (buttonState) {
+	      stopLiminale();
+	      button.innerText = button.textContent = 'Start Liminale';
+	      buttonState = false;
+	  } else {
+	      startLiminale();
+	      button.innerText = button.textContent = 'Stop Liminale';
+	      buttonState = true;
+	  }
       }
 
       function setSeed() {
@@ -30,10 +72,9 @@
 	  setLiminaleSeed(userInput);
       }
       
-      document.getElementById("start-liminale").onclick = startLiminale;
-      document.getElementById("stop-liminale").onclick = stopLiminale;
+      document.getElementById("start-stop-liminale").onclick = startStopLiminale;
       document.getElementById("submit-seed").onclick = setSeed;
-
+     
     </script>
 
     <script src="app.js"></script>

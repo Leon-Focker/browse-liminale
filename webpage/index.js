@@ -5,8 +5,8 @@
 // so voices are assigned here in JS and addressed by parameter path (/<name>/v<N>_<param>).
 
 var LISP_PACKAGE = 'liminale';
-const TICK_MS = 50;
-const LOOKAHEAD_MS = 200;
+const TICK_MS = 100;
+const LOOKAHEAD_MS = 500;
 
 // Array that maps idx to name of the instrument and its number of voices (must match the dsp code).
 const INSTRUMENTS = [
@@ -19,7 +19,7 @@ const INSTRUMENTS = [
 const allInstrumentNodes = {};
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-const audioContext = new AudioCtx({ latencyHint: "interactive" });
+const audioContext = new AudioCtx({ latencyHint: "playback" });
 window.audioContext = audioContext;
 
 // Play one note on an instrument.
@@ -72,19 +72,20 @@ window.dspReady = (async () => {
 })();
 
 
-
 // LISP API CODE
 
+let resolveLisp;
+const lispReady = new Promise(r => resolveLisp = r);
 
 // Module is the Interface for the JS Runtime of the Lisp App.
 // When the app has finished loading, this activates the start button.
 var Module = {
     stdin: function () { return null; },
     onRuntimeInitialized: function () {
-	document.getElementById('start-liminale').disabled = false;
 	document.getElementById('submit-seed').disabled = false;
 	generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
 	notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
+	resolveLisp();
     }
 };
 
@@ -110,7 +111,7 @@ function playBatch(n, baseTime) {
 	const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
 	setTimeout(() => playNote(inst, freq, vel / 3, dur, {delay: del} ), wait);
 	// setTimeout(() => playNote(1, freq, vel * 0.1, dur, {delay: del} ), wait);
-	// setTimeout(() => visNote(dur/1000), wait);
+	setTimeout(() => visNote(dur/1000), wait);
     }
 }
 
