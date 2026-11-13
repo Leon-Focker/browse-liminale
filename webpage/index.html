@@ -10,12 +10,12 @@
 
     <div class="main">
       <div class="buttons">
-	
-	<select id="langSelector">
-	  <option value="en">English</option>
-	  <option value="de">Deutsch</option>
-	</select>
 
+	<button class="button" id="switch-lang">
+	  <span lang="en">En</span>
+	  <span lang="de" hidden>DE</span>
+	</button>
+	
 	<h1 lang="en">Listen to Liminale</h1>
 	<h1 lang="de" hidden>Liminale anhören</h1>
 	
@@ -31,6 +31,7 @@
 	  <span lang="en">Set</span>
 	  <span lang="de" hidden>Setzen</span>
 	</button>
+
       </div>
 
       <div class="visuals">
@@ -42,6 +43,7 @@
 
     
     </div>
+    <script src="./language.js"></script>
     <script src="./index.js"></script>
 
     <!-- console for (mobile) debugging, remove later: -->
@@ -50,41 +52,29 @@
     
     <script>
 
-      const selector = document.getElementById('langSelector');
-      const btn = document.getElementById('start-stop-liminale');
-      const codes = Array.from(selector.options, o => o.value);
-
-      btn.disabled = true;
+      const startButton = document.getElementById('start-stop-liminale');
+      
+      // Inits
+      initLanguage();
+      startButton.disabled = true;
       document.getElementById('submit-seed').disabled = true;
 
-      // TRANSLATIONS
+      let state = 'loading';
       
-      // button texts (changes state)
       const label = {
 	  en: { loading: 'Loading...', start: 'Start Liminale', stop: 'Stop Liminale' },
 	  de: { loading: 'Lädt...', start: 'Liminale starten', stop: 'Stoppen' }
 };
-      let state = 'loading';
 
       function updateButton() {
-	  btn.textContent = label[document.documentElement.lang][state];
+	  startButton.textContent = label[document.documentElement.lang][state];
       }
 
-      function changeLanguage(code) {
-	  document.querySelectorAll('body [lang]').forEach(el => el.hidden = el.lang !== code);
-	  document.documentElement.lang = code;
-	  updateButton();
-      }
-
-      selector.onchange = () => changeLanguage(selector.value);
-
-      const start = codes.find(c => navigator.language.startsWith(c)) || 'en';
-      selector.value = start;
-      changeLanguage(start);
+      document.getElementById('switch-lang').onclick = updateButton;
 
       // enable Start Button when dsp + lisp ready
       Promise.all([lispReady, window.dspReady])
-    .then(() => { btn.disabled = false; state = 'start'; updateButton(); })
+    .then(() => { startButton.disabled = false; state = 'start'; updateButton(); })
     .catch(e => console.error("Startup failed:", e));
       
       function startStopLiminale() {
