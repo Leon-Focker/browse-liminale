@@ -25,7 +25,7 @@
 (defparameter *files*
   '(
     ;; lyu/light
-    "~/quicklisp/local-projects/layers-utils/src/package.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/package-light.lsp"
     "~/quicklisp/local-projects/layers-utils/src/paths.lsp"
     "~/quicklisp/local-projects/layers-utils/src/thingy.lsp"
     "~/quicklisp/local-projects/layers-utils/src/list-thingy.lsp"
