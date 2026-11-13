@@ -14,7 +14,7 @@ const LOOKAHEAD_MS = 500;
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
     { name: "pluck", voices: 4 },
-    { name: "pad", voices: 8 },
+    { name: "pad", voices: 8 }
     // { name: "pad",  voices: 8 },
 ];
 
@@ -86,6 +86,9 @@ window.dspReady = (async () => {
         const wam = await Plugin.createInstance(hostGroupId, audioContext);
         const node = wam.audioNode;
         if (!node) throw new Error(`WAM plugin failed to load: ${name}`);
+        // ParamMgr feeds its own default values into the Faust AudioParams, which would
+        // add to our direct setParamValue calls. Disconnect it (skip when using ParamMgr).
+        if (!USE_PARAMMGR) node._wamNode.disconnect();
         node.connect(audioContext.destination);
         allInstrumentNodes[name] = {
             wam,
@@ -142,8 +145,7 @@ function playBatch(n, baseTime) {
 function tick() {
     try {
 	const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
-	//playBatch(generateNotes(horizonMs), t0);
-	playNote(0, 220 + Math.random()*400, 0.2, 400);
+	playBatch(generateNotes(horizonMs), t0);
     } catch (e) {
 	console.error(e);
 	stopLiminale();
@@ -155,12 +157,13 @@ function startLiminale() {
     if (tickTimer !== null) return;
     ensureAudio();
 
-    Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    // Module.ccall('eval_lisp', null, ['string'],
+    //              ['(' + LISP_PACKAGE + '::js-start-loop)']);
     
-    t0 = ctx.currentTime;
-    // tick();
-    tickTimer = setInterval(tick, TICK_MS);
+    // t0 = ctx.currentTime;
+    // // tick();
+    // tickTimer = setInterval(tick, TICK_MS);
+    window.t = setInterval(() => playNote(2, 220 + Math.random() * 400, 0.2, 10000), 1000);
 }
 
 function stopLiminale() {
