@@ -24,4 +24,4 @@ for inst in "${INSTS[@]}"; do
   # point imports at the shared runtime one level up, drop the GUI
   sed -i "s#'\./sdk/#'../sdk/#; s#'\./sdk-parammgr/#'../sdk-parammgr/#; s#\"\./faustwasm/#\"../faustwasm/#; /gui\.js/d; /createGui() {/,/^\t}/d" "$WEB/$inst/index.js"
   echo "built: $inst -> $WEB/$inst"
-donex
+done
