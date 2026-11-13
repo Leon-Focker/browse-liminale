@@ -40,9 +40,9 @@
 	<p lang="en">LALALA</p>
 	<p lang="de" hidden>LELELE</p>
       </div>
-
     
     </div>
+    <script src="./cookies.js"></script>
     <script src="./language.js"></script>
     <script src="./index.js"></script>
 
@@ -55,7 +55,6 @@
       const startButton = document.getElementById('start-stop-liminale');
       
       // Inits
-      initLanguage();
       startButton.disabled = true;
       document.getElementById('submit-seed').disabled = true;
 
@@ -64,12 +63,13 @@
       const label = {
 	  en: { loading: 'Loading...', start: 'Start Liminale', stop: 'Stop Liminale' },
 	  de: { loading: 'Lädt...', start: 'Liminale starten', stop: 'Stoppen' }
-};
+      };
 
       function updateButton() {
 	  startButton.textContent = label[document.documentElement.lang][state];
       }
-
+      updateButton();
+      
       document.getElementById('switch-lang').onclick = updateButton;
 
       // enable Start Button when dsp + lisp ready
