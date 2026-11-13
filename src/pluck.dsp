@@ -9,11 +9,11 @@ voice(id) = (synth(freq), synth(freq + freqoffset)) : par(i, 2, echo)
 with {
     freq         = hslider("v%id/freq", 440, 20, 5000, 0.01);
     gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
-    gate         = button("v%id/gate");
+    nid          = hslider("v%id/nid", 0, 0, 1023, 1);
     // dur          = hslider("v%id/dur", 0.5, 0.0, 3600.0, 0.01);
     delayms = hslider("v%id/delay", 150, 50, 1000, 5);
 
-    trigger = gate > gate';
+    trigger = nid != nid';
     env     = en.ar(0.05, 0.5, trigger)^20;
 
     phase(f)      = os.hs_phasor(1.0, f, trigger);

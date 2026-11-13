@@ -2,6 +2,7 @@
 <html>
   <head>
     <title>Browse Liminale</title>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" type="text/css" href="main.css">
   </head>
@@ -9,64 +10,89 @@
 
     <div class="main">
       <div class="buttons">
-	<h1>Listen to Liminale</h1>
-	<!-- <a href="#">Link</a> -->
-	<!-- <a href="#">Link</a> -->
-	<!-- <a href="#">Link</a> -->
 	
-	<button class="button" id="start-stop-liminale" disabled>Loading...</button>
-	<label for="fname">Seed-number:</label>
+	<select id="langSelector">
+	  <option value="en">English</option>
+	  <option value="de">Deutsch</option>
+	</select>
+
+	<h1 lang="en">Listen to Liminale</h1>
+	<h1 lang="de" hidden>Liminale anhören</h1>
+	
+	<button class="button" id="start-stop-liminale" disabled></button>
+	
+	<label for="liminale-seed">
+	  <span lang="en">Seed-number</span>
+	  <span lang="de" hidden>Seed-Nummer</span>
+	</label>
 	<input type="text" id="liminale-seed" name="liminale-seed">
-	<button class="button" id="submit-seed" disabled>Set</button>
+	
+	<button class="button" id="submit-seed" disabled>
+	  <span lang="en">Set</span>
+	  <span lang="de" hidden>Setzen</span>
+	</button>
       </div>
 
       <div class="visuals">
-	<h2>Visualizing...</h2>
-	<p>LALALA</p>
-
+	<h2 lang="en">Visualizing...</h2>
+	<h2 lang="de" hidden>Visualisieren...</h2>
+	<p lang="en">LALALA</p>
+	<p lang="de" hidden>LELELE</p>
       </div>
-      
+
     
     </div>
     <script src="./index.js"></script>
 
-    // console for (mobile) debugging, remove later:
+    <!-- console for (mobile) debugging, remove later: -->
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
     <script>eruda.init();</script>
     
     <script>
 
-      document.getElementById('start-stop-liminale').disabled = true;
-      Promise.all([ window.dspReady])
-        .then(() => {
-	    startButton = document.getElementById('start-stop-liminale');
-	    startButton.disabled = false;
-	    startButton.innerText = startButton.textContent = 'Start Liminale';
-	})
-        .catch(e => console.error("Startup failed:", e));
+      const selector = document.getElementById('langSelector');
+      const btn = document.getElementById('start-stop-liminale');
+      const codes = Array.from(selector.options, o => o.value);
+
+      btn.disabled = true;
+      document.getElementById('submit-seed').disabled = true;
+
+      // TRANSLATIONS
       
-      function test() {
-	  playNote(1, 400, 0.5, 500, {delay: 300});
-	  playNote(1, 500, 0.5, 500, {delay: 400});
-	  playNote(1, 600, 0.5, 500, {delay: 600});
+      // button texts (changes state)
+      const label = {
+	  en: { loading: 'Loading...', start: 'Start Liminale', stop: 'Stop Liminale' },
+	  de: { loading: 'Lädt...', start: 'Liminale starten', stop: 'Stoppen' }
+};
+      let state = 'loading';
+
+      function updateButton() {
+	  btn.textContent = label[document.documentElement.lang][state];
       }
 
-      let buttonState = false;
+      function changeLanguage(code) {
+	  document.querySelectorAll('body [lang]').forEach(el => el.hidden = el.lang !== code);
+	  document.documentElement.lang = code;
+	  updateButton();
+      }
+
+      selector.onchange = () => changeLanguage(selector.value);
+
+      const start = codes.find(c => navigator.language.startsWith(c)) || 'en';
+      selector.value = start;
+      changeLanguage(start);
+
+      // enable Start Button when dsp + lisp ready
+      Promise.all([lispReady, window.dspReady])
+    .then(() => { btn.disabled = false; state = 'start'; updateButton(); })
+    .catch(e => console.error("Startup failed:", e));
       
       function startStopLiminale() {
-	  let button = document.getElementById('start-stop-liminale');
-	  
-	  if (buttonState) {
-	      stopLiminale();
-	      button.innerText = button.textContent = 'Start Liminale';
-	      buttonState = false;
-	  } else {
-	      startLiminale();
-	      button.innerText = button.textContent = 'Stop Liminale';
-	      buttonState = true;
-	  }
-      }
-
+	  state === 'stop' ? stopLiminale() : startLiminale();
+	  state = state === 'stop' ? 'start' : 'stop';
+	  updateButton();
+      };
+      
       function setSeed() {
 	  var userInput = document.getElementById("liminale-seed").value;
 	  setLiminaleSeed(userInput);
