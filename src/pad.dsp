@@ -53,7 +53,7 @@ with {
     sines(f) = par(i, harmonics, par(c, 2, sine((1 + i) * f + c * freqoffset, ampmult(i)))) :> _, _;
 
     // Sampler: list the files as parts (hardcoded)
-    part = (no.noise + 1) / 2 * nfiles : int : min(nfiles - 1) : ba.sAndH(trigger);
+    part = (no.noise + 1) / 2 * nfiles : int : ba.sAndH(trigger) : max(0) : min(nfiles - 1);
     sound_freq = 440;
     srt(f) = f / sound_freq;
 

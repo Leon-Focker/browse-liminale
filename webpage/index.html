@@ -31,6 +31,8 @@
 	  <span lang="en">Set</span>
 	  <span lang="de" hidden>Setzen</span>
 	</button>
+
+	<button class="button" id="test"> Test </button>
       </div>
 
       <div class="visuals">
@@ -97,12 +99,20 @@
 	  var userInput = document.getElementById("liminale-seed").value;
 	  setLiminaleSeed(userInput);
       }
+
+      function testaudio() {
+	  ensureAudio();
+	  playNote(0, 440, 0.5, 3000);
+	  playNote(1, 540, 1, 3000, {delay: 450} );
+	  playNote(1, 440, 0.25, 3000, {delay: 300} );
+      }
       
       document.getElementById("start-stop-liminale").onclick = startStopLiminale;
       document.getElementById("submit-seed").onclick = setSeed;
+      document.getElementById("test").onclick = testaudio;
      
     </script>
 
-    <!-- <script src="app.js"></script> -->
+    <script src="app.js"></script>
   </body>
 </html>

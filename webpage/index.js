@@ -3,6 +3,8 @@
 // Each instrument is ONE mono Faust node that contains all voices (par in the DSP).
 // Poly MIDI nodes do automatic voice scheduling but don't allow per-voice parameters,
 // so voices are assigned here in JS and addressed by parameter path (/<name>/v<N>_<param>).
+//
+// Instruments are faust2wam plugins, expected at ./<name>/index.js
 
 var LISP_PACKAGE = 'liminale';
 const TICK_MS = 100;
@@ -12,15 +14,27 @@ const LOOKAHEAD_MS = 500;
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
     { name: "pluck", voices: 4 },
-    { name: "pad", voices: 8 }
+    { name: "pad", voices: 8 },
     // { name: "pad",  voices: 8 },
 ];
+
+// initializeWamHost is exported by the WAM SDK (not by the generated host/ demo page).
+const WAM_HOST_URL = './sdk/index.js';
+
+// false: set parameters directly on the underlying Faust node (immediate, in call order,
+//        no ParamMgr overhead). true: go through the WAM ParamMgr.
+const USE_PARAMMGR = false;
 
 const allInstrumentNodes = {};
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 const audioContext = new AudioCtx({ latencyHint: "playback" });
 window.audioContext = audioContext;
+
+function setParam(instrument, path, value) {
+    if (USE_PARAMMGR) instrument.node.setParamValue(path, value);
+    else instrument.faustNode.setParamValue(path, value);
+}
 
 // Play one note on an instrument.
 // inst: index in INSTRUMENTS
@@ -40,14 +54,14 @@ window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}) => {
     busyUntil[voice_nr] = now + dur_ms;
 
     const param = `/${name}/v${voice_nr}`;
-    instrument.node.setParamValue(`${param}_freq`, freq);
-    instrument.node.setParamValue(`${param}_dur`, dur_ms / 1000);
-    instrument.node.setParamValue(`${param}_gain`, gain);
+    setParam(instrument, `${param}_freq`, freq);
+    setParam(instrument, `${param}_dur`, dur_ms / 1000);
+    setParam(instrument, `${param}_gain`, gain);
     for (const [k, val] of Object.entries(params))
-        instrument.node.setParamValue(`${param}_${k}`, val);
+        setParam(instrument, `${param}_${k}`, val);
 
     noteCounter = (noteCounter + 1) % 1024;
-    instrument.node.setParamValue(`${param}_nid`, noteCounter);  // always last
+    setParam(instrument, `${param}_nid`, noteCounter);  // always last
 
 };
 
@@ -57,18 +71,28 @@ window.muteAll = () => {
     for (const [name, instrument] of Object.entries(allInstrumentNodes)) {
         instrument.busyUntil.fill(0);
         instrument.busyUntil.forEach((_, v) =>
-            instrument.node.setParamValue(`/${name}/v${v}_gain`, 0));
+            setParam(instrument, `/${name}/v${v}_gain`, 0));
     }
 };
 
 // Resolves when all nodes are ready.
 window.dspReady = (async () => {
-    const { createFaustNode } = await import("./create-node.js");
+    const hostModule = await import(WAM_HOST_URL);
+    const initializeWamHost = hostModule.initializeWamHost ?? hostModule.default;
+    const [hostGroupId] = await initializeWamHost(audioContext);
+
     for (const { name, voices } of INSTRUMENTS) {
-        const { faustNode } = await createFaustNode(audioContext, name, 0, false, 512, `./${name}`);
-        if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
-        faustNode.connect(audioContext.destination);
-        allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0) };
+        const { default: Plugin } = await import(`./${name}/index.js`);
+        const wam = await Plugin.createInstance(hostGroupId, audioContext);
+        const node = wam.audioNode;
+        if (!node) throw new Error(`WAM plugin failed to load: ${name}`);
+        node.connect(audioContext.destination);
+        allInstrumentNodes[name] = {
+            wam,
+            node,                       // WAM composite node (ParamMgr access)
+            faustNode: node._output,    // underlying Faust AudioWorkletNode
+            busyUntil: new Array(voices).fill(0)
+        };
     }
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
 })();
@@ -145,9 +169,9 @@ function stopLiminale() {
     muteAll();
 }
 
-// function setLiminaleSeed(seed) {
-//     Module.ccall('eval_lisp', null, ['string'],
-// 		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
-// }
+function setLiminaleSeed(seed) {
+    Module.ccall('eval_lisp', null, ['string'],
+		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
+}
 
 // EOF index.js
