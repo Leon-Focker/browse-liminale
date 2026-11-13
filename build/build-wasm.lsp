@@ -25,7 +25,7 @@
 (defparameter *files*
   '(
     ;; lyu/light
-    "~/quicklisp/local-projects/layers-utils/src/package.lsp"
+    "~/quicklisp/local-projects/layers-utils/src/package-light.lsp"
     "~/quicklisp/local-projects/layers-utils/src/paths.lsp"
     "~/quicklisp/local-projects/layers-utils/src/thingy.lsp"
     "~/quicklisp/local-projects/layers-utils/src/list-thingy.lsp"
@@ -53,9 +53,11 @@
 
 (defparameter *objs*
   (loop for f in *files*
-	for i from 0
-	for o = (format nil "/tmp/wasm/~2,'0d-~a.o" i (pathname-name f))
-        do (compile-file f :system-p t :output-file o)
+        for i from 0
+        for o = (format nil "/tmp/wasm/~2,'0d-~a.o" i (pathname-name f))
+        do (let ((result (compile-file f :system-p t :output-file o)))
+             (unless result
+               (error "FATAL: Compilation failed via emcc for file: ~A (output: ~A)" f o)))
         collect o))
 
 (c:build-static-library (concatenate 'string (ext:getenv "OUT_DIR") "/browse-liminale")

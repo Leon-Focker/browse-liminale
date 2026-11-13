@@ -4,7 +4,7 @@ set -euo pipefail
 PROJ="$HOME/quicklisp/local-projects/browse-liminale"
 OUT="$PROJ/build/out"
 WEB="$PROJ/webpage"
-FAUST="$HOME/faust2wam"
+FAUST="${FAUST2WAM_SRC:-$HOME/faust2wam}"
 
 # each instrument needs $PROJ/src/<name>.dsp
 INSTS=(pluck sine pad)
@@ -24,4 +24,4 @@ for inst in "${INSTS[@]}"; do
   # point imports at the shared runtime one level up, drop the GUI
   sed -i "s#'\./sdk/#'../sdk/#; s#'\./sdk-parammgr/#'../sdk-parammgr/#; s#\"\./faustwasm/#\"../faustwasm/#; /gui\.js/d; /createGui() {/,/^\t}/d" "$WEB/$inst/index.js"
   echo "built: $inst -> $WEB/$inst"
-done
+donex

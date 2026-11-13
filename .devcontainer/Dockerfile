@@ -135,14 +135,26 @@ WORKDIR /workspaces
 # Faust
 # ---------------------------------------------------------------------------
 
-ARG FAUSTWASM=/faustwasm
+# ARG FAUSTWASM=/faustwasm
 
-RUN git clone --depth 1 https://github.com/grame-cncm/faustwasm.git ${FAUSTWASM} \
-    && cd ${FAUSTWASM} \
+# RUN git clone --depth 1 https://github.com/grame-cncm/faustwasm.git ${FAUSTWASM} \
+#     && cd ${FAUSTWASM} \
+#     && npm install \
+#     && npm run build
+   
+# RUN chmod -R a+rwX ${FAUSTWASM}
+
+# # Runtime variable pointing at the faustwasm source
+# ENV FAUSTWASM_SRC=${FAUSTWASM}
+
+ARG FAUST2WAM=/faust2wam
+
+RUN git clone --depth 1 https://github.com/Fr0stbyteR/faust2wam.git ${FAUST2WAM} \
+    && cd ${FAUST2WAM} \
     && npm install \
     && npm run build
     
-RUN chmod -R a+rwX ${FAUSTWASM}
+RUN chmod -R a+rwX ${FAUST2WAM}
 
-# Runtime variable pointing at the faustwasm source
-ENV FAUSTWASM_SRC=${FAUSTWASM}
+# Runtime variable pointing at the faust2wam source
+ENV FAUST2WAM_SRC=${FAUST2WAM}
