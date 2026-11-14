@@ -17,4 +17,4 @@ with {
     synth(f) = (gain * env * os.oscsin(freq)) : control(env);
 };
 
-process = par(i, 16, voice(i)) :> _, _;
+process = par(i, 1, voice(i)) :> _, _;
