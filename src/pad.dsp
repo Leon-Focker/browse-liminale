@@ -108,7 +108,12 @@ with {
 
     ampenvmain = ampenv(trigger) * gain;
 
-    synth(f) = sampler(f), (sines(f) <: _, _) :> _, _ : par(i, 2, *(ampenvmain) : control(ampenvmain)) : _, _;
+    isactive = ampenvmain > 0.001;
+
+    synth(f) = (sampler(f), (sines(f) <: _, _) :> _, _ : par(i, 2, *(ampenvmain))) : par(i, 2, enable(_, isactive));
 };
 
 process = par(i, 8, voice(i)) :> _, _;
+
+
+

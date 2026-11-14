@@ -12,9 +12,10 @@ with {
     trigger = nid != nid';
     env_trig = ba.countdown(ba.sec2samp(dur), trigger) > 0;
 
-    env     = en.asr(0.05, 1.0, 0.1, env_trig);
-
-    synth(f) = (gain * env * os.oscsin(freq)) : control(env);
+    env = en.asr(0.05, 1.0, 0.1, env_trig) * gain;
+    isactive = env > 0.0001;
+    
+    synth(f) = enable(os.oscsin(freq), isactive) * env;
 };
 
-process = par(i, 1, voice(i)) :> _, _;
+process = par(i, 16, voice(i)) :> _, _;

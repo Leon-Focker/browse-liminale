@@ -14,13 +14,15 @@ with {
     delayms = hslider("v%id/delay", 150, 50, 1000, 5);
 
     trigger = nid != nid';
-    env     = en.ar(0.05, 0.5, trigger)^20;
+    env     = (en.ar(0.05, 0.5, trigger)^20) * gain;
 
     phase(f)      = os.hs_phasor(1.0, f, trigger);
     sinosc(f, pm) = sin(2*ma.PI*phase(f) + pm);
     fm            = sinosc(2*freq, 0);
 
-    synth(f) = (gain * env * (fm + sinosc(f, env*fm))) : control(env);
+    isactive = env > 0.0001;
+
+    synth(f) = enable((env * (fm + sinosc(f, env*fm))), isactive);
 
     echo = + ~ (@(ba.sec2samp(delayms / 1000) - 1) * feedback);
 };
