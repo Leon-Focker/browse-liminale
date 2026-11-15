@@ -7,12 +7,13 @@
 var LISP_PACKAGE = 'liminale';
 const TICK_MS = 100;
 const LOOKAHEAD_MS = 500;
+const START_OFFSET = 0.05;   // s, so the first notes are not already in the past
 
 // Array that maps idx to name of the instrument and its number of voices (must match the dsp code).
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
-    // { name: "pluck", voices: 4 },
-    // { name: "pad", voices: 8 }
+    { name: "pluck", voices: 4 },
+    { name: "pad", voices: 8 }
     // { name: "pad",  voices: 8 },
 ];
 
@@ -116,6 +117,19 @@ function playBatch(n, baseTime) {
     }
 }
 
+// Repeatedly call generateNotes, collect all.
+function collectNotes(totalMs, chunkMs = 100000) {
+  const out = [];
+  for (let h = chunkMs; h < totalMs + chunkMs; h += chunkMs) {
+    const n = generateNotes(h);
+    const p = notesBuffer() / 8;
+    const a = Module.HEAPF64.slice(p, p + n * 6);
+    for (let i = 0; i < a.length; i += 6)
+      out.push({ inst: a[i], t: a[i + 1], dur: a[i + 2], freq: a[i + 3], gain: a[i + 4] / 3, params: { delay: a[i + 5] } });
+  }
+  return out;
+}
+
 function tick() {
     try {
 	const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
@@ -148,6 +162,90 @@ function stopLiminale() {
 function setLiminaleSeed(seed) {
     Module.ccall('eval_lisp', null, ['string'],
 		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
+}
+
+
+// // Offline rendering of ALL instruments into one WAV file (browser).
+// Same note format as playNote / the Lisp buffer (times in ms):
+//   renderOffline([{ t: 0, inst: 0, freq: 440, gain: 0.3, dur: 500, params: { delay: 0.3 } }, ...])
+// Optional 2nd argument: total length in seconds (default: last note end + 1 s).
+// Needs INSTRUMENTS from index.js (load this script after it).
+
+window.renderOffline = async (notes, seconds, sr = 44100) => {
+    const t0 = performance.now();
+    const log = (msg) => console.log(`[render +${((performance.now() - t0) / 1000).toFixed(1)}s] ${msg}`);
+    const end = notes.reduce((m, n) => Math.max(m, n.t + n.dur), 0) / 1000;
+    const length = seconds ?? end + 1;
+    const ctx = new OfflineAudioContext(2, Math.ceil(length * sr), sr);
+    log(`${notes.length} notes, ${length.toFixed(1)} s of audio`);
+    const { createFaustNode } = await import("./create-node.js");
+
+    // one plain Faust node per instrument (no WAM), all summed into the destination
+    const inst = {};
+    for (const { name, voices } of INSTRUMENTS) {
+        const { faustNode } = await createFaustNode(ctx, name, 0, false, 512, `./${name}`);
+        if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
+        faustNode.connect(ctx.destination);
+        inst[name] = { params: faustNode.parameters, busyUntil: new Array(voices).fill(0) };
+    }
+
+    log("instruments loaded");
+
+    // Schedule parameters on the AudioParams at exact times, with the same
+    // voice allocation as playNote (voice that becomes free first).
+    let nid = 0;
+    for (const n of [...notes].sort((a, b) => a.t - b.t)) {
+        const def = INSTRUMENTS[n.inst];
+        if (!def) continue;
+        const { name } = def;
+        const { params, busyUntil } = inst[name];
+        const v = busyUntil.indexOf(Math.min(...busyUntil));
+        busyUntil[v] = n.t + n.dur;
+
+        const t = Math.max(128 / sr, n.t / 1000);   // not at 0, so the first block is settled
+        const p = `/${name}/v${v}`;
+        const set = (k, val) => params.get(`${p}_${k}`)?.setValueAtTime(val, t);
+        set("freq", n.freq);
+        set("dur", n.dur / 1000);
+        set("gain", n.gain ?? 0.5);
+        for (const [k, val] of Object.entries(n.params ?? {})) set(k, val);
+        set("nid", (++nid) % 1024);                  // trigger last
+    }
+
+    log("parameters scheduled, rendering...");
+    if (length > 5) {                            // progress every 10% of the audio length
+        for (let k = 1; k < 10; k++)
+            ctx.suspend(length * k / 10).then(() => { log(`${k * 10}%`); ctx.resume(); });
+    }
+    const rendered = await ctx.startRendering();
+    log("rendering done, encoding WAV...");
+    const blob = toWav(rendered);
+    log(`done: ${(blob.size / 1e6).toFixed(1)} MB`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "liminale.wav";
+    a.click();
+    return blob;
+};
+
+// 16-bit PCM WAV (samples are clipped to [-1, 1])
+function toWav(buf) {
+    const ch = buf.numberOfChannels, n = buf.length;
+    const d = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const s = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+    s(0, "RIFF"); d.setUint32(4, 36 + n * ch * 2, true); s(8, "WAVEfmt ");
+    d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, ch, true);
+    d.setUint32(24, buf.sampleRate, true); d.setUint32(28, buf.sampleRate * ch * 2, true);
+    d.setUint16(32, ch * 2, true); d.setUint16(34, 16, true);
+    s(36, "data"); d.setUint32(40, n * ch * 2, true);
+    for (let c = 0; c < ch; c++) {
+        const data = buf.getChannelData(c);
+        for (let i = 0; i < n; i++) {
+            const x = Math.max(-1, Math.min(1, data[i]));
+            d.setInt16(44 + (i * ch + c) * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+        }
+    }
+    return new Blob([d], { type: "audio/wav" });
 }
 
 // EOF index.js

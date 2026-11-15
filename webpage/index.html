@@ -32,6 +32,16 @@
 	  <span lang="en">Set</span>
 	  <span lang="de" hidden>Setzen</span>
 	</button>
+	
+	<!-- <button class="button" id="test">Test</button> -->
+	
+	<div class="toggle" style="width: 20em">
+	  <input type="checkbox" id="wakelock"/>
+	  <label>
+	    <span lang="en">Keep Display On</span>
+	    <span lang="de" hidden>Bildschirm an lassen</span>
+	  </label>
+	</div>
 
       </div>
 
@@ -41,12 +51,14 @@
 	<p lang="en">This is a real-time App for my <a href="https://github.com/Leon-Focker/liminale">Liminale</a> system.</p>
 	<p lang="de" hidden>Das hier ist eine Echtzeit App für mein <a href="https://github.com/Leon-Focker/liminale">Liminale</a> System.</p>
 	<p lang="de" hidden>Hinweise...</p>
+	<!-- <p lang="de" hidden>TODO: störgeräusche=akkordeonknistern?, duration input for download, feedback for offline generation, fadeout for offline, more inits like (setf *liminale-grid-mseconds* 100), filter unknown instruments in offline, debug crackling audioworklets, stop should not just mute but switch off all dsp voices</p> -->
       </div>
     
     </div>
     <script src="./cookies.js"></script>
     <script src="./language.js"></script>
     <script src="./index.js"></script>
+    <script src="wakelock.js"></script>
 
     <!-- console for (mobile) debugging, remove later: -->
     <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
@@ -62,17 +74,15 @@
 
       let state = 'loading';
       
-      const label = {
+      const startLabel = {
 	  en: { loading: 'Loading...', start: 'Start Liminale', stop: 'Stop Liminale' },
 	  de: { loading: 'Lädt...', start: 'Liminale starten', stop: 'Stoppen' }
       };
 
       function updateButton() {
-	  startButton.textContent = label[document.documentElement.lang][state];
+	  startButton.textContent = startLabel[document.documentElement.lang][state];
       }
       updateButton();
-      
-      document.getElementById('switch-lang').onclick = updateButton;
 
       // enable Start Button when dsp + lisp ready
       Promise.all([lispReady, window.dspReady])
@@ -89,9 +99,25 @@
 	  var userInput = document.getElementById("liminale-seed").value;
 	  setLiminaleSeed(userInput);
       }
-      
-      document.getElementById("start-stop-liminale").onclick = startStopLiminale;
+
+      var wakelocktoggle = document.getElementById('wakelock');
+
+      wakelocktoggle.addEventListener('change', function() {
+	  if (this.checked) {
+	      requestWakeLock();
+	  } else {
+	      releaseWakeLock();
+	  }
+      });
+
+      function test() {
+	  renderLiminale(300);
+      }
+
+      startButton.onclick = startStopLiminale;
+      document.getElementById('switch-lang').onclick = updateButton;
       document.getElementById("submit-seed").onclick = setSeed;
+      document.getElementById("test").onclick = test;
      
     </script>
 
