@@ -1,6 +1,11 @@
 import("stdfaust.lib");
 
-// Notes are triggered when gate is set to 1. JS will set the gate to 0 shortly after to prepare for the next note. The dur argument should decide the length of the sounding note.
+// Notes are triggered when nid changes. JS sets nid = epoch * 1024 + counter (counter mod 1024),
+// The dur argument decides the length of the sounding note.
+//
+// Stop-all via epochs: JS bumps the global "epoch" immediately on stop. A note only triggers
+// if the epoch packed in its nid matches the global one, so notes scheduled before the stop are
+// ignored. A sounding note is released as soon as the global epoch differs from the one it started with.
 
 nfiles = 29;
 files = soundfile("son[url:{
@@ -12,18 +17,23 @@ files = soundfile("son[url:{
 'sndfiles/DOUBLE_07.mp3';'sndfiles/DOUBLE_08.mp3';'sndfiles/DOUBLE_09.mp3';'sndfiles/DOUBLE_10.mp3'
 }]", 2);
 
+epoch = hslider("epoch", 0, 0, 255, 1);
+
 voice(id) = synth(freq) : _,_
 with {
     freq         = hslider("v%id/freq", 200, 20, 600, 10) / 2;
     gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
-    nid          = hslider("v%id/nid", 0, 0, 1023, 1);
+    nid          = hslider("v%id/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
     dur          = hslider("v%id/dur", 15, 0.0, 36.0, 0.01);
     harmonics    = 3;
 
     ampmult(i) = ba.take(i + 1, (0.5, 0.4, 0.25));
     freqoffset = 7.81;
 
-    trigger = nid != nid';
+    nepoch = int(nid / 1024);
+    trigger = (nid != nid') & (nepoch == epoch);
+    ne = nepoch : ba.sAndH(trigger);
+    alive = ne == epoch;
     minfadeindur = 6;
     minfadeoutdur = 2;
     fadeindur = min(max(dur * 0.1, minfadeindur), dur * 0.49);
@@ -32,7 +42,7 @@ with {
     // harmonics get their own env, because they start later but end together (env on sum), so no dur arg.
     ampenv(tr) = en.asr(fadeindur, 1.0, fadeoutdur, env_trig)
     with {
-        env_trig = ba.countdown(ba.sec2samp(dur - fadeoutdur), tr) > 0;
+        env_trig = (ba.countdown(ba.sec2samp(dur - fadeoutdur), tr) > 0) & alive;
     };
 
     // envelope with asr, x from 0 to 1 (times dur).
@@ -49,7 +59,7 @@ with {
     };
 
     // Sine Oscs
-    sine(f, a) = os.osc(f) * a / 50;
+    sine(f, a) = os.osc(f) * a / 60 * ampenv(1);
     sines(f) = par(i, harmonics, par(c, 2, sine((1 + i) * f + c * freqoffset, ampmult(i)))) :> _, _;
 
     // Sampler: list the files as parts (hardcoded)
@@ -114,6 +124,3 @@ with {
 };
 
 process = par(i, 8, voice(i)) :> _, _;
-
-
-

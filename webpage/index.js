@@ -26,42 +26,48 @@ window.audioContext = audioContext;
 // Play one note on an instrument.
 // inst: index in INSTRUMENTS
 // params: per-note controls, e.g. { delay: 0.3 }
+// time: start in AudioContext seconds (default: now)
 let noteCounter = 0;
 
-window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}) => {
+window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}, time = null) => {
     if (!INSTRUMENTS[inst]) return;
     if (gain < 0.01) return;
     const { name } = INSTRUMENTS[inst];
     const instrument = allInstrumentNodes[name];
     if (!instrument) return;
 
-    // find Voice that finishe(s/d) first.
-    const now = performance.now();
+    const t = Math.max(time ?? 0, audioContext.currentTime);
+
+    // Voice allocation on the audio clock, at scheduling time (not at sounding time):
+    // take the voice that becomes free first.
     const busyUntil = instrument.busyUntil;
     const voice_nr = busyUntil.indexOf(Math.min(...busyUntil));
-    busyUntil[voice_nr] = now + dur_ms;
+    busyUntil[voice_nr] = t + dur_ms / 1000;
 
+    const node = instrument.node;
     const param = `/${name}/v${voice_nr}`;
-    instrument.node.setParamValue(`${param}_freq`, freq);
-    instrument.node.setParamValue(`${param}_dur`, dur_ms / 1000);
-    instrument.node.setParamValue(`${param}_gain`, gain);
+    node.setParamValue(`${param}_freq`, freq, t);
+    node.setParamValue(`${param}_dur`, dur_ms / 1000, t);
+    node.setParamValue(`${param}_gain`, gain, t);
     for (const [k, val] of Object.entries(params))
-        instrument.node.setParamValue(`${param}_${k}`, val);
+        node.setParamValue(`${param}_${k}`, val, t);
 
+    // nid packs epoch and counter: the DSP triggers on change and checks the epoch.
     noteCounter = (noteCounter + 1) % 1024;
-    instrument.node.setParamValue(`${param}_nid`, noteCounter);  // always last
-
+    node.setParamValue(`${param}_nid`, instrument.epoch * 1024 + noteCounter, t);  // always last
 };
 
-// Set the gain of all voices to 0 and mark them as free.
-// The next note sets its own gain again.
-window.muteAll = () => {
+// Stop everything: bump the epoch (applied immediately), so sounding notes are
+// released and notes already scheduled with the old epoch are ignored by the DSP.
+// All voices are marked free.
+window.stopAll = () => {
     for (const [name, instrument] of Object.entries(allInstrumentNodes)) {
         instrument.busyUntil.fill(0);
-        instrument.busyUntil.forEach((_, v) =>
-            instrument.node.setParamValue(`/${name}/v${v}_gain`, 0));
+        instrument.epoch = (instrument.epoch + 1) % 256;
+        instrument.node.setParamValue(`/${name}/epoch`, instrument.epoch);
     }
 };
+window.muteAll = window.stopAll;
 
 // Resolves when all nodes are ready.
 window.dspReady = (async () => {
@@ -70,7 +76,7 @@ window.dspReady = (async () => {
         const { faustNode } = await createFaustNode(audioContext, name, 0, false, 512, `./${name}`);
         if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
         faustNode.connect(audioContext.destination);
-        allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0) };
+        allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0), epoch: 0 };
     }
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
 })();
@@ -104,16 +110,16 @@ function ensureAudio() {
     if (ctx.state === 'suspended') ctx.resume();
 }
 
-// Read n notes from the C buffer and schedule them.
-// playNote() is defined in index.js.
+// Read n notes from the C buffer and schedule them on the audio clock.
+// playNote() is defined above. No setTimeout: the Faust node applies the timing.
 function playBatch(n, baseTime) {
     if (n === 0) return;
     const p = notesBuffer() / 8;
     const arr = Module.HEAPF64.slice(p, p + n * 6);
     for (let i = 0; i < arr.length; i += 6) {
-	const wait = Math.max(0, (baseTime + arr[i + 1] / 1000 - ctx.currentTime) * 1000);
+	const t = baseTime + arr[i + 1] / 1000;
 	const [inst, dur, freq, vel, del] = [arr[i], arr[i + 2], arr[i + 3], arr[i + 4], arr[i + 5]];
-	setTimeout(() => playNote(0, freq, vel / 3, dur, {delay: del} ), wait);
+	playNote(inst, freq, vel / 3, dur, { delay: del }, t);
     }
 }
 
@@ -148,15 +154,22 @@ function startLiminale() {
     Module.ccall('eval_lisp', null, ['string'],
                  ['(' + LISP_PACKAGE + '::js-start-loop)']);
     
-    t0 = ctx.currentTime;
+    t0 = ctx.currentTime + START_OFFSET;
     // tick();
     tickTimer = setInterval(tick, TICK_MS);
+}
+
+function renderLiminale(durSeconds) {
+    ensureAudio();
+    Module.ccall('eval_lisp', null, ['string'],
+                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    renderOffline(collectNotes(Math.round(durSeconds * 1000), 100000));
 }
 
 function stopLiminale() {
     clearInterval(tickTimer);
     tickTimer = null;
-    muteAll();
+    stopAll();
 }
 
 function setLiminaleSeed(seed) {
@@ -169,17 +182,22 @@ function setLiminaleSeed(seed) {
 // Same note format as playNote / the Lisp buffer (times in ms):
 //   renderOffline([{ t: 0, inst: 0, freq: 440, gain: 0.3, dur: 500, params: { delay: 0.3 } }, ...])
 // Optional 2nd argument: total length in seconds (default: last note end + 1 s).
-// Needs INSTRUMENTS from index.js (load this script after it).
+
 
 window.renderOffline = async (notes, seconds, sr = 44100) => {
     const t0 = performance.now();
     const log = (msg) => console.log(`[render +${((performance.now() - t0) / 1000).toFixed(1)}s] ${msg}`);
+    // drop notes whose instrument index is not in INSTRUMENTS
+    const valid = notes.filter(n => INSTRUMENTS[n.inst]);
+    if (valid.length < notes.length)
+        log(`skipping ${notes.length - valid.length} notes with unknown instrument`);
+    notes = valid;
     const end = notes.reduce((m, n) => Math.max(m, n.t + n.dur), 0) / 1000;
     const length = seconds ?? end + 1;
     const ctx = new OfflineAudioContext(2, Math.ceil(length * sr), sr);
     log(`${notes.length} notes, ${length.toFixed(1)} s of audio`);
     const { createFaustNode } = await import("./create-node.js");
-
+ 
     // one plain Faust node per instrument (no WAM), all summed into the destination
     const inst = {};
     for (const { name, voices } of INSTRUMENTS) {
@@ -188,9 +206,9 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
         faustNode.connect(ctx.destination);
         inst[name] = { params: faustNode.parameters, busyUntil: new Array(voices).fill(0) };
     }
-
+ 
     log("instruments loaded");
-
+ 
     // Schedule parameters on the AudioParams at exact times, with the same
     // voice allocation as playNote (voice that becomes free first).
     let nid = 0;
@@ -201,7 +219,7 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
         const { params, busyUntil } = inst[name];
         const v = busyUntil.indexOf(Math.min(...busyUntil));
         busyUntil[v] = n.t + n.dur;
-
+ 
         const t = Math.max(128 / sr, n.t / 1000);   // not at 0, so the first block is settled
         const p = `/${name}/v${v}`;
         const set = (k, val) => params.get(`${p}_${k}`)?.setValueAtTime(val, t);
@@ -211,13 +229,17 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
         for (const [k, val] of Object.entries(n.params ?? {})) set(k, val);
         set("nid", (++nid) % 1024);                  // trigger last
     }
-
+ 
     log("parameters scheduled, rendering...");
-    if (length > 5) {                            // progress every 10% of the audio length
+    let timer;
+    if (length > 5 && typeof ctx.suspend === "function") {   // progress every 10% of the audio length
         for (let k = 1; k < 10; k++)
             ctx.suspend(length * k / 10).then(() => { log(`${k * 10}%`); ctx.resume(); });
+    } else {                                     // e.g. Firefox has no OfflineAudioContext.suspend
+        timer = setInterval(() => log("still rendering..."), 10000);
     }
     const rendered = await ctx.startRendering();
+    clearInterval(timer);
     log("rendering done, encoding WAV...");
     const blob = toWav(rendered);
     log(`done: ${(blob.size / 1e6).toFixed(1)} MB`);
