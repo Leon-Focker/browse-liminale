@@ -30,7 +30,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    grid-gap: 1em;
+    gap: 1em;
 }
 
 @media screen and (max-width: 480px) {
@@ -51,7 +51,8 @@ body {
 .buttons > * {
     color: #e1f5f3;
     text-align: center;
-    width: 10em;
+    width: 11em;
+    max-width: 100%;
 }
 
 .button {
@@ -67,6 +68,7 @@ body {
     background-color: #d65311; /* #007c89; */
     transition: background-color 0.2s ease-in-out 0s, opacity 0.2s ease-in-out 0s;
     padding: 0 18px;
+    overflow: auto;
 
     &:hover {
         background-color: #963b0e; /* #006570; */
@@ -77,6 +79,30 @@ body {
 	background-color: #cccccc;
 	color: #666666;
     }
+}
+
+.input {
+    color: #052622;
+}
+
+:modal {
+    color: #e1f5f3;
+    background-color: #052622;
+    border-width: 0;
+    border-radius: 2px;
+    max-width: 30em;
+    padding: 1em 2em 2em 2em;
+    
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    align-items: center;
+    text-align: center;
+}
+
+dialog::backdrop {
+    background-color: #000;
+    opacity: 0.75;
 }
 
 .visuals {

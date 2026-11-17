@@ -92,7 +92,6 @@ const lispReady = new Promise(r => resolveLisp = r);
 var Module = {
     stdin: function () { return null; },
     onRuntimeInitialized: function () {
-	document.getElementById('submit-seed').disabled = false;
 	generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
 	notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
 	resolveLisp();
@@ -159,8 +158,10 @@ function startLiminale() {
     tickTimer = setInterval(tick, TICK_MS);
 }
 
-function renderLiminale(durSeconds) {
+function renderLiminale(durSeconds, seed) {
     ensureAudio();
+    Module.ccall('eval_lisp', null, ['string'],
+		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
     Module.ccall('eval_lisp', null, ['string'],
                  ['(' + LISP_PACKAGE + '::js-start-loop)']);
     renderOffline(collectNotes(Math.round(durSeconds * 1000), 100000));
@@ -183,8 +184,8 @@ function setLiminaleSeed(seed) {
 //   renderOffline([{ t: 0, inst: 0, freq: 440, gain: 0.3, dur: 500, params: { delay: 0.3 } }, ...])
 // Optional 2nd argument: total length in seconds (default: last note end + 1 s).
 
-
 window.renderOffline = async (notes, seconds, sr = 44100) => {
+    document.getElementById("display-render").innerHTML = "<p>Generating a soundfile...</p>";
     const t0 = performance.now();
     const log = (msg) => console.log(`[render +${((performance.now() - t0) / 1000).toFixed(1)}s] ${msg}`);
     // drop notes whose instrument index is not in INSTRUMENTS
@@ -247,6 +248,9 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
     a.href = URL.createObjectURL(blob);
     a.download = "liminale.wav";
     a.click();
+    
+    document.getElementById("display-render").innerHTML = "";
+
     return blob;
 };
 

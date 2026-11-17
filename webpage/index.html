@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" type="text/css" href="main.css">
   </head>
+  <script type="module" src="/input-duration.js"></script>
   <body>
 
     <div class="main">
@@ -26,16 +27,11 @@
 	  <span lang="en">Seed-number</span>
 	  <span lang="de" hidden>Seed-Nummer</span>
 	</label>
-	<input type="text" id="liminale-seed" name="liminale-seed" style="color: #052622">
-	
-	<button class="button" id="submit-seed" disabled>
-	  <span lang="en">Set</span>
-	  <span lang="de" hidden>Setzen</span>
-	</button>
-	
-	<!-- <button class="button" id="test">Test</button> -->
-	
-	<div class="toggle" style="width: 20em">
+	<input class="input" type="number" value="0" id="liminale-seed" name="liminale-seed">
+		
+	<button class="button" id="download">Download</button>
+
+	<div class="toggle">
 	  <input type="checkbox" id="wakelock"/>
 	  <label>
 	    <span lang="en">Keep Display On</span>
@@ -43,7 +39,35 @@
 	  </label>
 	</div>
 
+	<span id="display-render"></span>
+	
       </div>
+
+      <dialog id="download-dialog">
+	<p lang="en">After selecting the desired length, an audio file can be generated from the current seed. This might take some time.</p>
+	<p lang="de" hidden>Nach dem Wählen einer Spieldauer kann aus dem aktuellen Seed eine Klangdatei erstellt werden. Das kann einige Zeit in Anspruch nehmen.</p>
+
+	<input-duration value="00:15:00.000" no-microseconds
+			hours-divider="h "
+			minutes-divider="m "
+			seconds-divider="s "
+			id="liminale-duration">
+	</input-duration>
+
+	<button class="button" commandfor="download-dialog" command="close"
+		id="generate-liminale"
+		style="width: 11em">
+	  <span lang="en">Generate!</span>
+	  <span lang="de" hidden>Generieren!</span>
+	</button>
+	
+	<button class="button" commandfor="download-dialog" command="close"
+		style="width: 11em">
+	  <span lang="en">Close</span>
+	  <span lang="de" hidden>Schließen</span>
+	</button>
+
+      </dialog>
 
       <div class="visuals">
 	<h2 lang="en">Stunning Visuals coming later...</h2>
@@ -51,10 +75,11 @@
 	<p lang="en">This is a real-time App for my <a href="https://github.com/Leon-Focker/liminale">Liminale</a> system.</p>
 	<p lang="de" hidden>Das hier ist eine Echtzeit App für mein <a href="https://github.com/Leon-Focker/liminale">Liminale</a> System.</p>
 	<p lang="de" hidden>Hinweise...</p>
-	<!-- <p lang="de" hidden>TODO: störgeräusche=akkordeonknistern?, duration input for download, feedback for offline generation, fadeout for offline, more inits like (setf *liminale-grid-mseconds* 100), filter unknown instruments in offline, debug crackling audioworklets, stop should not just mute but switch off all dsp voices</p> -->
+	<!-- <p lang="de" hidden>TODO: störgeräusche=akkordeonknistern?, feedback for offline generation, fadeout for offline, more inits like (setf *liminale-grid-mseconds* 100), filter unknown instruments in offline, debug crackling audioworklets, stop should not just mute but switch off all dsp voices</p> -->
       </div>
     
     </div>
+
     <script src="./cookies.js"></script>
     <script src="./language.js"></script>
     <script src="./index.js"></script>
@@ -67,10 +92,15 @@
     <script>
 
       const startButton = document.getElementById('start-stop-liminale');
+      const seedInput = document.getElementById('liminale-seed');
+      const wakelocktoggle = document.getElementById('wakelock');
+      const downloadButton = document.getElementById('download');
+      const downloadDialog = document.getElementById('download-dialog');
+      const duration = document.getElementById('liminale-duration');
+      const generateLiminale = document.getElementById('generate-liminale');
       
       // Inits
       startButton.disabled = true;
-      document.getElementById('submit-seed').disabled = true;
 
       let state = 'loading';
       
@@ -90,18 +120,18 @@
     .catch(e => console.error("Startup failed:", e));
       
       function startStopLiminale() {
-	  state === 'stop' ? stopLiminale() : startLiminale();
+	  if (state === 'stop') {
+	      stopLiminale();
+	      seedInput.disabled = false;
+	  } else {
+	      setLiminaleSeed(Number(seedInput.value) || 0);
+	      startLiminale();
+	      seedInput.disabled = true;
+	  } 
 	  state = state === 'stop' ? 'start' : 'stop';
 	  updateButton();
       };
       
-      function setSeed() {
-	  var userInput = document.getElementById("liminale-seed").value;
-	  setLiminaleSeed(userInput);
-      }
-
-      var wakelocktoggle = document.getElementById('wakelock');
-
       wakelocktoggle.addEventListener('change', function() {
 	  if (this.checked) {
 	      requestWakeLock();
@@ -110,14 +140,24 @@
 	  }
       });
 
-      function test() {
-	  renderLiminale(100);
+      function durationToSeconds(timeStr) {
+	  const [hours, minutes, seconds] = timeStr.split(':').map(Number);
+	  return (hours * 3600) + (minutes * 60) + seconds;
+      }
+      
+      downloadButton.addEventListener('click', function() {
+	  downloadDialog.showModal();
+	  HtmlDurationPicker.init();
+      });
+      
+      function generate() {
+	  console.log(durationToSeconds(duration.value));
+	  renderLiminale(durationToSeconds(duration.value), Number(seedInput.value) || 0);
       }
 
+      generateLiminale.onclick = generate;
       startButton.onclick = startStopLiminale;
       document.getElementById('switch-lang').onclick = updateButton;
-      document.getElementById("submit-seed").onclick = setSeed;
-      document.getElementById("test").onclick = test;
      
     </script>
 
