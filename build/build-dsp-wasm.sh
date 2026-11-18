@@ -7,7 +7,7 @@ WEB="$PROJ/webpage"
 FAUST="${FAUSTWASM_SRC:-$HOME/faustwasm}"
 
 # each instrument needs $PROJ/src/<name>.dsp
-INSTS=(pluck sine pad) # (pluck pad noise)
+INSTS=(pluck sine pad guitar)
 
 for inst in "${INSTS[@]}"; do
   rm -rf "$OUT/$inst"

@@ -13,7 +13,8 @@ const START_OFFSET = 0.05;   // s, so the first notes are not already in the pas
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
     { name: "pluck", voices: 4 },
-    { name: "pad", voices: 8 }
+    { name: "pad", voices: 8 },
+    { name: "guitar", voices: 2 },
     // { name: "pad",  voices: 8 },
 ];
 
