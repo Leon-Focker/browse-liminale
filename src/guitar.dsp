@@ -13,8 +13,8 @@ epoch = hslider("epoch", 0, 0, 255, 1);
 
 voice(id) = (synth(freq)) <: _,_
 with {
-    freq         = hslider("v%id/freq", 440, 20, 5000, 0.01);
-    gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
+    freq         = hslider("v%id/freq", 440, 20, 5000, 0.01) / 2;
+    gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) * 2 : si.smoo;
     nid          = hslider("v%id/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
     dur          = hslider("v%id/dur", 0.5, 0.0, 3600.0, 0.01);
 
