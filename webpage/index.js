@@ -18,6 +18,8 @@ const INSTRUMENTS = [
     // { name: "pad",  voices: 8 },
 ];
 
+const MASTER = "master"; // master.dsp
+let masterNode = null;
 const allInstrumentNodes = {};
 
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -73,10 +75,17 @@ window.muteAll = window.stopAll;
 // Resolves when all nodes are ready.
 window.dspReady = (async () => {
     const { createFaustNode } = await import("./create-node.js");
+    
+    // first the master
+    const { faustNode: master } = await createFaustNode(audioContext, MASTER, 0, false, 512, `./${MASTER}`);
+    if (!master) throw new Error(`Faust DSP not compiled: ${MASTER}`);
+    master.connect(audioContext.destination);
+    masterNode = master;
+    
     for (const { name, voices } of INSTRUMENTS) {
         const { faustNode } = await createFaustNode(audioContext, name, 0, false, 512, `./${name}`);
         if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
-        faustNode.connect(audioContext.destination);
+        faustNode.connect(masterNode);   // connect to master
         allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0), epoch: 0 };
     }
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
@@ -199,16 +208,22 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
     const ctx = new OfflineAudioContext(2, Math.ceil(length * sr), sr);
     log(`${notes.length} notes, ${length.toFixed(1)} s of audio`);
     const { createFaustNode } = await import("./create-node.js");
+
+    // first the master
+    const { faustNode: master } = await createFaustNode(ctx, MASTER, 0, false, 512, `./${MASTER}`);
+    if (!master) throw new Error(`Faust DSP not compiled: ${MASTER}`);
+    master.connect(ctx.destination);
+    masterNode = master;
  
     // one plain Faust node per instrument (no WAM), all summed into the destination
     const inst = {};
     for (const { name, voices } of INSTRUMENTS) {
         const { faustNode } = await createFaustNode(ctx, name, 0, false, 512, `./${name}`);
         if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
-        faustNode.connect(ctx.destination);
+        faustNode.connect(masterNode);   // connect to master
         inst[name] = { params: faustNode.parameters, busyUntil: new Array(voices).fill(0) };
     }
- 
+
     log("instruments loaded");
  
     // Schedule parameters on the AudioParams at exact times, with the same
