@@ -64,6 +64,19 @@ int generate_notes(double horizon_ms) {
   return n;
 }
 
+EMSCRIPTEN_KEEPALIVE
+int set_cursor(double time_ms) {
+  static cl_object fn = NULL;
+  int n = 0;
+  if (!ecl_ready) return 0;
+  if (!fn) fn = c_string_to_object("LIMINALE::JS-SET-CURSOR");
+
+  CL_CATCH_ALL_BEGIN(ecl_process_env()) {
+    n = flatten_notes(cl_funcall(2, fn, ecl_make_fixnum(time_ms)));
+  } CL_CATCH_ALL_END;
+  return n;
+}
+
 /* Call after generate_notes/demo_notes (realloc may move the buffer) */
 EMSCRIPTEN_KEEPALIVE
 double *notes_buffer(void) { return notes_buf; }

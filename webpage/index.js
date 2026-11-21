@@ -103,13 +103,14 @@ var Module = {
     stdin: function () { return null; },
     onRuntimeInitialized: function () {
 	generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
+	setCursor = Module.cwrap('set_cursor', 'number', ['number']);
 	notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
 	resolveLisp();
     }
 };
 
 let ctx = null;
-let generateNotes, notesBuffer;
+let generateNotes, setCursor, notesBuffer;
 
 let tickTimer = null;
 let t0 = 0;
@@ -145,13 +146,13 @@ function collectNotes(totalMs, chunkMs = 100000) {
   return out;
 }
 
-function tick() {
+function tick(startMS) {
     try {
-	const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS);
-	playBatch(generateNotes(horizonMs), t0);
+        const horizonMs = Math.floor((ctx.currentTime - t0) * 1000 + LOOKAHEAD_MS) + startMS;
+        playBatch(generateNotes(horizonMs), t0 - startMS / 1000);
     } catch (e) {
-	console.error(e);
-	stopLiminale();
+        console.error(e);
+        stopLiminale();
     }
 }
 
@@ -165,7 +166,20 @@ function startLiminale() {
     
     t0 = ctx.currentTime + START_OFFSET;
     // tick();
-    tickTimer = setInterval(tick, TICK_MS);
+    tickTimer = setInterval(() => tick(0), TICK_MS);
+}
+
+function startLiminaleFrom(timeMS) {
+    // already running
+    if (tickTimer !== null) return;
+    ensureAudio();
+
+    Module.ccall('eval_lisp', null, ['string'],
+                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+   
+    t0 = ctx.currentTime + START_OFFSET;
+    playBatch(setCursor(timeMS), t0 - timeMS / 1000);
+    tickTimer = setInterval(() => tick(timeMS), TICK_MS);
 }
 
 function renderLiminale(durSeconds, seed) {
