@@ -15,7 +15,7 @@ const INSTRUMENTS = [
     { name: "pluck", voices: 4 },
     { name: "pad", voices: 8 },
     { name: "guitar", voices: 2 },
-    // { name: "pad",  voices: 8 },
+    { name: "noise",  voices: 1 },
 ];
 
 const MASTER = "master"; // master.dsp

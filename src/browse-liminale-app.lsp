@@ -17,7 +17,7 @@
   (set-liminale-seed seed))
 
 (defun format-note (note)
-  (unless (equal (note-type note) :CONTEMPLATIVE-PAUSE)
+  (when (> (note-velocity note) 0)
     (list (case (note-type note)
 	    ((:pluck :contemplative) 1)
 	    (:pad 2)
@@ -30,6 +30,7 @@
 	  (case (note-type note)
 	    (:pad 1)
 	    (t (note-velocity note)))
+	  ;; delay time (for pluck only)
 	  (scale-until-in-range (note-duration note) 200 450 3))))
 
 (defun js-generate-notes-until (horizon-ms)
