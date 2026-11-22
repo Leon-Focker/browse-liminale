@@ -40,16 +40,11 @@ epoch = hslider("epoch", 0, 0, 255, 1);
 gain = hslider("v0/gain", 0.5, 0, 1, 0.01) : si.smoo;
 nid = hslider("v0/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
 dur = hslider("v0/dur", 10, 0.0, 36.0, 0.01);
-intensity = gain; // hslider("v0/intensity", 0.5, 0.0, 1, 0.01);
+int_lfo = (no.lfnoise(0.3) + 1) / 16;
+intensity = gain + int_lfo : max(0) : min(1);
 att = 0.3; // percent of dur
 rel = 0.3; // percent of dur
 amp = 0.3;
-
-// rain parameters
-// lof = hslider("lof", 2000, 20, 2000, 1); // Lopass
-// bandpass_freq = hslider("band", 1100, 200, 2900, 1); // intensity
-// bandpass_q = hslider("q", 0.2, 0.1, 0.45, 0.01); // Thick/Thin
-// noise_level = hslider("noise", 0.4, 0, 1, 0.01); // Wet of white noise
 
 nepoch = int(nid / 1024);
 trigger = (nid != nid') & (nepoch == epoch);
@@ -61,15 +56,15 @@ env = en.asr(att * dur, 1.0, rel * dur, env_trig);
 is_active = env * amp > 0.0001;
 
 // automated rain parameters
-lof = env * (1500 + 1000 * intensity);
-bandpass_freq = intensity * 2500 + 400;
-bandpass_q = (1 - intensity) * 0.2 + 0.1;
-noise_level = 0.4; //hslider("noise", 0.4, 0, 1, 0.01); // Wet of white noise
+lof = env * (1500 + 1000 * intensity); // Lopass
+bandpass_freq = intensity * 2500 + 400; // intensity
+bandpass_q = (1 - intensity) * 0.2 + 0.1; // Thick/Thin
+noise_level = 0.4; // Wet of white noise
 
-nr_saws = 20;
+nr_saws = 28; // multiple of 2
 freq_offset = 2.2;
 amt = 2;
-droplet_lfo = no.lfnoise(0.2);
+droplet_lfo = no.lfnoise(0.35);
 drop_rate = (droplet_lfo + 1) * 33 + 17;
 
 noise = no.noise; 
@@ -85,6 +80,9 @@ lo = fi.lowpass(1, lof);
 
 add(l1, r1, l2, r2) = l1 + l2, r1 + r2;
 
+mix = 0.25;
+stereo(l, r) = l*(1-mix) + r*mix, l*mix + r*(1-mix);
+
 rain = ssaw, bg_noise : add : par(i, 2, bandpass : lo : *(env * amp));
 
-process = rain : par(i, 2, enable(_, is_active));
+process = rain : stereo : par(i, 2, enable(_, is_active));
