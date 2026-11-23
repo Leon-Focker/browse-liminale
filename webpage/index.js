@@ -15,6 +15,7 @@ const INSTRUMENTS = [
     { name: "pluck", voices: 4 },
     { name: "pad", voices: 8 },
     { name: "guitar", voices: 2 },
+    { name: "gong", voices: 2 },
     { name: "noise",  voices: 1 },
 ];
 

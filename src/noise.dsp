@@ -42,8 +42,8 @@ nid = hslider("v0/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
 dur = hslider("v0/dur", 10, 0.0, 36.0, 0.01);
 int_lfo = (no.lfnoise(0.3) + 1) / 16;
 intensity = gain + int_lfo : max(0) : min(1);
-att = 0.3; // percent of dur
-rel = 0.3; // percent of dur
+att = 0.3; // factor of dur
+rel = 0.3; // factor of dur
 amp = 0.3;
 
 nepoch = int(nid / 1024);

@@ -50,6 +50,7 @@
     "~/quicklisp/local-projects/liminale/src/contemplative.lsp"
     "~/quicklisp/local-projects/liminale/src/noise.lsp"
     "~/quicklisp/local-projects/liminale/src/guitar.lsp"
+    "~/quicklisp/local-projects/liminale/src/gong.lsp"
     "~/quicklisp/local-projects/browse-liminale/src/browse-liminale-app.lsp"))
 
 (defparameter *objs*

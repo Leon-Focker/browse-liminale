@@ -12,11 +12,11 @@ feedback   = 0.5;
 
 epoch = hslider("epoch", 0, 0, 255, 1);
 
-voice(id) = (synth(freq), synth(freq + freqoffset)) : par(i, 2, echo)
+voice(id) =  synth(freq), synth(freq + freqoffset), djembe :> par(i, 2, echo) 
 with {
     freq         = hslider("v%id/freq", 440, 20, 5000, 0.01);
     gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
-    nid          = hslider("v%id/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
+    nid          = hslider("v%id/nid", 0, 0, 2000, 1);   // 256 epochs * 1024
     // dur          = hslider("v%id/dur", 0.5, 0.0, 3600.0, 0.01);
     delayms = hslider("v%id/delay", 150, 50, 1000, 5);
 
@@ -31,6 +31,8 @@ with {
     isactive = env > 0.0001;
 
     synth(f) = enable((env * (fm + sinosc(f, env*fm))), isactive);
+
+    djembe = enable(pm.djembe(freq, 0, 0.8, 4, trigger) * env, isactive) <: _, _;
 
     echo = + ~ (@(ba.sec2samp(delayms / 1000) - 1) * feedback);
 };

@@ -1,5 +1,3 @@
-// pm = library("physmodels.lib");
-// ba = library("basics.lib");
 import("stdfaust.lib");
 
 // Notes are triggered when nid changes. JS sets nid = epoch * 1024 + counter (counter mod 1024),

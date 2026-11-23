@@ -1,7 +1,7 @@
 (in-package :liminale)
 
 (defun js-start-loop ()
-  (set-rt-note-types '(:pad :contemplative :guitar :noise))
+  (set-rt-note-types '(:pad :contemplative :guitar :gong :noise))
   (reset-rt)
   (print "Resetting the liminale real-time loop.")
   (terpri))
@@ -22,7 +22,8 @@
 	    ((:pluck :contemplative) 1)
 	    (:pad 2)
 	    (:guitar 3)
-	    (:noise 4)
+	    (:gong 4)
+	    (:noise 5)
 	    (t 0))
 	  (note-start note)
 	  (note-duration note)
