@@ -31,7 +31,7 @@
 	  (case (note-type note)
 	    (:pad 1)
 	    (t (note-velocity note)))
-	  ;; delay time (for pluck only)
+	  ;; delay time (for pluck and gong only)
 	  (scale-until-in-range (note-duration note) 200 450 3))))
 
 (defun js-generate-notes-until (horizon-ms)

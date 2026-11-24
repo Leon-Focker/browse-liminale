@@ -22,7 +22,7 @@ with {
 
     nepoch = int(nid / 1024);
     trigger = (nid != nid') & (nepoch == epoch);
-    env     = (en.ar(0.05, 0.5, trigger)^20) * gain;
+    env     = (en.ar(0.05, 0.5, trigger)^20) * gain * 0.7;
 
     phase(f)      = os.hs_phasor(1.0, f, trigger);
     sinosc(f, pm) = sin(2*ma.PI*phase(f) + pm);

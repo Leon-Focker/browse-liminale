@@ -21,7 +21,7 @@ epoch = hslider("epoch", 0, 0, 255, 1);
 
 voice(id) = synth(freq) : _,_
 with {
-    freq         = hslider("v%id/freq", 200, 20, 600, 10) / 2;
+    freq         = hslider("v%id/freq", 200, 20, 1230, 10) / 2;
     gain         = hslider("v%id/gain", 0.5, 0, 1, 0.01) : si.smoo;
     nid          = hslider("v%id/nid", 0, 0, 262143, 1);   // 256 epochs * 1024
     dur          = hslider("v%id/dur", 15, 0.0, 36.0, 0.01);
@@ -44,6 +44,8 @@ with {
     with {
         env_trig = (ba.countdown(ba.sec2samp(dur - fadeoutdur), tr) > 0) & alive;
     };
+
+    amp_mult(f) = (2 - log(f / 55.0) / log(1200.0 / 55.0)) / 2;
 
     // envelope with asr, x from 0 to 1 (times dur).
     filterenvnorm(tr) = ((startval + (1 - startval) * rise) * (endval + (1 - endval) * fall)) ^ expt
@@ -106,7 +108,7 @@ with {
         tr    = trigger@(int(ba.sec2samp(2 * i)));
         henv  = ampenv(tr);
 
-        filtermult = 21 + (-0.032 * f) + (0.0000128 * f * f);
+        filtermult = 20 + (-0.032 * f) + (0.0000128 * f * f);
         lowestfreq = f / 2;
         highestfreq = f * filtermult;
         k = hslider("filter-f", 440, 20, 2000, 0.01);
@@ -116,7 +118,7 @@ with {
 
     sampler(f) = par(i, harmonics, harmonic(f, i)) :> _, _;
 
-    ampenvmain = ampenv(trigger) * gain;
+    ampenvmain = ampenv(trigger) * gain * amp_mult(freq);
 
     isactive = ampenvmain > 0.001;
 
