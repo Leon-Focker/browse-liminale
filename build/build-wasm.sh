@@ -27,7 +27,7 @@ pull_dependency() {
   local dir="$LOCAL_PROJECTS/$name"
   if [ -d "$dir/.git" ]; then
     echo "Updating $name in $dir"
-    git -C "$dir" pull --ff-only
+    git -C "$dir" pull --rebase --autostash
   else
     echo "Cloning $name into $dir"
     git clone "$url" "$dir"
