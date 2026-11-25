@@ -13,14 +13,18 @@
     <div class="main">
       
       <button class="lang" id="switch-lang">
-	<span lang="en">En</span>
-	<span lang="de" hidden>DE</span>
+	<span lang="en">DE</span>
+	<span lang="de" hidden>EN</span>
       </button>
       
       <div class="buttons">
 
-	<h1 lang="en">Listen to Liminale</h1>
-	<h1 lang="de" hidden>Liminale anhören</h1>
+	<hgroup>
+	  <h1 lang="en">Liminale</h1>
+	  <h1 lang="de" hidden>Liminale</h1>
+	  <p lang="en">Generative Music for background listening</p>
+	  <p lang="de" hidden>Generative Musik zum Hören im Hintergrund</p>
+	</hgroup>
 	
 	<button class="button" id="start-stop-liminale" disabled></button>
 	
@@ -70,13 +74,16 @@
 
       </dialog>
 
-      <div class="visuals">
-	<h2 lang="en">Stunning Visuals coming later...</h2>
-	<h2 lang="de" hidden>Beeindruckende Visuals folgen...</h2>
-	<p lang="en">This is a real-time App for my <a href="https://github.com/Leon-Focker/liminale">Liminale</a> system.</p>
-	<p lang="de" hidden>Das hier ist eine Echtzeit App für mein <a href="https://github.com/Leon-Focker/liminale">Liminale</a> System.</p>
-	<p lang="de" hidden>Hinweise...</p>
-	<!-- <p lang="de" hidden>TODO: störgeräusche=akkordeonknistern?, feedback for offline generation, fadeout for offline, more inits like (setf *liminale-grid-mseconds* 100), filter unknown instruments in offline, debug crackling audioworklets, stop should not just mute but switch off all dsp voices</p> -->
+      <div class="info">
+	<!-- <h2 lang="en">Stunning Visuals coming later...</h2> -->
+	<!-- <h2 lang="de" hidden>Beeindruckende Visuals folgen...</h2> -->
+	<h2 lang="en">Info</h2>
+	<h2 lang="de" hidden>Info</h2>
+	<p lang="en">This is a real-time App for my <a href="https://github.com/Leon-Focker/liminale">Liminale</a> system - a project that started as a joke and turned into a sincere exploration of music outside of my usual habits. Working with custom programs for sound synthesis allows Liminale to work with exact frequecy ratios, without the need for any tuning system.</p>
+	<p lang="de" hidden>Diese Seite ist eine Echtzeit App für mein <a href="https://github.com/Leon-Focker/liminale">Liminale</a> System. Liminale hat als Scherz angefangen und sich mit der Zeit in eine ernsthafte Außeinandersetzung mit Musik außerhalb meiner Gewohnheiten entwickelt. Da die Klänge über selbstgeschriebene Software erzeugt werden, kann das System ausschließlich mit reinen Frequenzverhältnissen arbeiten und so den Kompromiss eines herkömmlichen Stimungssystems umgehen.</p>
+	<p lang="en">In case you experience stuttering or crackling during playback, check whether you're device is in energy-saving mode, consider switching to a more powerful device or use the 'download' option to render and download a soundfile.</p>
+	<p lang="de" hidden>Sollte die Wiedergabe stottern oder knacken, überprüfe, ob sich dein Gerät im Energiesparmodus befindet. Alternativ kannst du zu einem leistungsstärkeren Gerät wechseln oder die 'Download' Option nutzen, um eine Klangdatei zu erstellen und herunterzuladen.</p>
+	<!-- <p lang="de" hidden>TODO: Regen mehr Hifi, feedback for offline generation, fadeout for offline, filter unknown instruments in offline</p> -->
       </div>
     
     </div>
@@ -87,8 +94,8 @@
     <script src="wakelock.js"></script>
 
     <!-- console for (mobile) debugging, remove later: -->
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-    <script>eruda.init();</script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/eruda"></script> -->
+    <!-- <script>eruda.init();</script> -->
     
     <script>
 
@@ -131,6 +138,12 @@
 	  } 
 	  state = state === 'stop' ? 'start' : 'stop';
 	  updateButton();
+      };
+
+      // for debugging
+      function startLiminaleFrom(startSeconds) {
+	  setLiminaleSeed(Number(seedInput.value) || 0);
+	  startLiminaleFrom(startSeconds * 1000);
       };
       
       wakelocktoggle.addEventListener('change', function() {

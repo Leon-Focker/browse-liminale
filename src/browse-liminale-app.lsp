@@ -1,5 +1,7 @@
 (in-package :liminale)
 
+(setf *liminale-grid-mseconds* 100)
+
 (defun js-start-loop ()
   (set-rt-note-types '(:pad :contemplative :guitar :gong :noise))
   (reset-rt)
