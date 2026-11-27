@@ -75,6 +75,9 @@ ssaw = par(i, nr_saws, phPM(freq(drop_rate, i)) / nr_saws ) :> _, _;
 noise_lfo = no.lfnoise(0.2);
 bg_noise = (no.noise * 0.25 + no.pink_noise) * (noise_level + noise_lfo * 0.25) * 0.5 <: _, _;
 
+sample = soundfile("sound[url:{'sndfiles/rain.mp3'}]", 2);
+loop = so.loop(sample, 0) : par(i, 2, *((2 - noise_lfo) / 8 + 0.25));
+
 bandpass = ve.bandpass2Matched(bandpass_freq, bandpass_q);
 lo = fi.lowpass(1, lof);
 
@@ -83,6 +86,6 @@ add(l1, r1, l2, r2) = l1 + l2, r1 + r2;
 mix = 0.25;
 stereo(l, r) = l*(1-mix) + r*mix, l*mix + r*(1-mix);
 
-rain = ssaw, bg_noise : add : par(i, 2, bandpass : lo : *(env * amp));
+rain = ssaw, bg_noise : add, loop : add : par(i, 2, bandpass : lo : *(env * amp));
 
 process = rain : stereo : par(i, 2, enable(_, is_active));
