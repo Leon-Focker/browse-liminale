@@ -12,7 +12,7 @@ const START_OFFSET = 0.05;   // s, so the first notes are not already in the pas
 // Array that maps idx to name of the instrument and its number of voices (must match the dsp code).
 const INSTRUMENTS = [
     { name: "sine", voices: 16 },
-    { name: "pluck", voices: 4 },
+    null, // { name: "pluck", voices: 4 },
     { name: "pad", voices: 8 },
     { name: "guitar", voices: 2 },
     { name: "gong", voices: 2 },
@@ -83,12 +83,15 @@ window.dspReady = (async () => {
     master.connect(audioContext.destination);
     masterNode = master;
     
-    for (const { name, voices } of INSTRUMENTS) {
+    for (const def of INSTRUMENTS) {
+        if (!def) continue;
+        const { name, voices } = def;
         const { faustNode } = await createFaustNode(audioContext, name, 0, false, 512, `./${name}`);
         if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
         faustNode.connect(masterNode);   // connect to master
         allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0), epoch: 0 };
     }
+    
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
 })();
 
@@ -163,7 +166,7 @@ function startLiminale() {
     ensureAudio();
 
     Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+                 ['(' + LISP_PACKAGE + '::js-start-loop-no-pluck)']);
     
     t0 = ctx.currentTime + START_OFFSET;
     // tick();
@@ -232,12 +235,16 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
  
     // one plain Faust node per instrument (no WAM), all summed into the destination
     const inst = {};
-    for (const { name, voices } of INSTRUMENTS) {
+    for (const def of INSTRUMENTS) {
+        if (!def) continue;
+        const { name, voices } = def;
+	
         const { faustNode } = await createFaustNode(ctx, name, 0, false, 512, `./${name}`);
         if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
         faustNode.connect(masterNode);   // connect to master
         inst[name] = { params: faustNode.parameters, busyUntil: new Array(voices).fill(0) };
     }
+    
 
     log("instruments loaded");
  

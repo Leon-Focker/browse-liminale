@@ -5,13 +5,19 @@
 (defun js-start-loop ()
   (set-rt-note-types '(:pad :contemplative :guitar :gong :noise))
   (reset-rt)
-  (print "Resetting the liminale real-time loop.")
+  (print "Resetting Liminale for :pad :contemplative :guitar :gong :noise")
+  (terpri))
+
+(defun js-start-loop-no-pluck ()
+  (set-rt-note-types '(:pad :guitar :gong :noise))
+  (reset-rt)
+  (print "Resetting Liminale for :pad :guitar :gong :noise")
   (terpri))
 
 (defun js-start-loop-piano ()
   (set-rt-note-types '(:piano-chords))
   (reset-rt)
-  (print "Resetting the liminale real-time loop.")
+  (print "Resetting Liminale for :piano-chords")
   (terpri))
 
 (defun js-set-seed (seed)
