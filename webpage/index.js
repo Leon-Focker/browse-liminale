@@ -16,7 +16,7 @@ const INSTRUMENTS = [
     { name: "pad", voices: 8 },
     { name: "guitar", voices: 2 },
     { name: "gong", voices: 2 },
-    { name: "noise",  voices: 1 },
+    { name: "noise", voices: 1, bypassMaster: true },
 ];
 
 const MASTER = "master"; // master.dsp
@@ -73,25 +73,34 @@ window.stopAll = () => {
 };
 window.muteAll = window.stopAll;
 
-// Resolves when all nodes are ready.
-window.dspReady = (async () => {
+// Creates master + instruments in the given (live or offline) context and connects them.
+async function createGraph(ctx, output = ctx.destination) {
     const { createFaustNode } = await import("./create-node.js");
-    
-    // first the master
-    const { faustNode: master } = await createFaustNode(audioContext, MASTER, 0, false, 512, `./${MASTER}`);
-    if (!master) throw new Error(`Faust DSP not compiled: ${MASTER}`);
-    master.connect(audioContext.destination);
-    masterNode = master;
-    
+    const create = async (name) => {
+        const { faustNode } = await createFaustNode(ctx, name, 0, false, 512, `./${name}`);
+        if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
+        return faustNode;
+    };
+
+    const master = await create(MASTER);
+    master.connect(output);
+
+    const instruments = {};
     for (const def of INSTRUMENTS) {
         if (!def) continue;
-        const { name, voices } = def;
-        const { faustNode } = await createFaustNode(audioContext, name, 0, false, 512, `./${name}`);
-        if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
-        faustNode.connect(masterNode);   // connect to master
-        allInstrumentNodes[name] = { node: faustNode, busyUntil: new Array(voices).fill(0), epoch: 0 };
+        const { name, voices, bypassMaster } = def;
+        const node = await create(name);
+        node.connect(bypassMaster ? output : master);
+        instruments[name] = { node, busyUntil: new Array(voices).fill(0), epoch: 0 };
     }
-    
+    return { master, instruments };
+}
+
+// Resolves when all nodes are ready.
+window.dspReady = (async () => {
+    const { master, instruments } = await createGraph(audioContext);
+    masterNode = master;
+    Object.assign(allInstrumentNodes, instruments);
     window.allInstrumentNodes = allInstrumentNodes;   // for console debugging
 })();
 
@@ -192,7 +201,7 @@ function renderLiminale(durSeconds, seed) {
 		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
     Module.ccall('eval_lisp', null, ['string'],
                  ['(' + LISP_PACKAGE + '::js-start-loop)']);
-    renderOffline(collectNotes(Math.round(durSeconds * 1000), 100000));
+    renderOffline(collectNotes(Math.round(durSeconds * 1000)), durSeconds);
 }
 
 function stopLiminale() {
@@ -206,72 +215,53 @@ function setLiminaleSeed(seed) {
 		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
 }
 
-
-// // Offline rendering of ALL instruments into one WAV file (browser).
-// Same note format as playNote / the Lisp buffer (times in ms):
-//   renderOffline([{ t: 0, inst: 0, freq: 440, gain: 0.3, dur: 500, params: { delay: 0.3 } }, ...])
-// Optional 2nd argument: total length in seconds (default: last note end + 1 s).
-
-window.renderOffline = async (notes, seconds, sr = 44100) => {
-    document.getElementById("display-render").innerHTML = "<p>Generating a soundfile...</p>";
+// duration: length in seconds before the fade out (default: last note end)
+window.renderOffline = async (notes, duration, sr = 44100) => {
+    const FADE = 20; // s
+    const display = document.getElementById("display-render");
+    display.innerHTML = "<p>Generating a soundfile...</p>";
     const t0 = performance.now();
     const log = (msg) => console.log(`[render +${((performance.now() - t0) / 1000).toFixed(1)}s] ${msg}`);
-    // drop notes whose instrument index is not in INSTRUMENTS
-    const valid = notes.filter(n => INSTRUMENTS[n.inst]);
-    if (valid.length < notes.length)
-        log(`skipping ${notes.length - valid.length} notes with unknown instrument`);
-    notes = valid;
-    const end = notes.reduce((m, n) => Math.max(m, n.t + n.dur), 0) / 1000;
-    const length = seconds ?? end + 1;
+
+    duration ??= notes.reduce((m, n) => INSTRUMENTS[n.inst] ? Math.max(m, n.t + n.dur) : m, 0) / 1000;
+    const length = duration + FADE;
+
+    // drop unknown instruments and notes starting after the end of the file
+    const valid = notes.filter(n => INSTRUMENTS[n.inst] && n.t < length * 1000);
+    log(`${valid.length} notes (${notes.length - valid.length} skipped), ${length.toFixed(1)} s of audio`);
+
     const ctx = new OfflineAudioContext(2, Math.ceil(length * sr), sr);
-    log(`${notes.length} notes, ${length.toFixed(1)} s of audio`);
-    const { createFaustNode } = await import("./create-node.js");
 
-    // first the master
-    const { faustNode: master } = await createFaustNode(ctx, MASTER, 0, false, 512, `./${MASTER}`);
-    if (!master) throw new Error(`Faust DSP not compiled: ${MASTER}`);
-    master.connect(ctx.destination);
-    masterNode = master;
- 
-    // one plain Faust node per instrument (no WAM), all summed into the destination
-    const inst = {};
-    for (const def of INSTRUMENTS) {
-        if (!def) continue;
-        const { name, voices } = def;
-	
-        const { faustNode } = await createFaustNode(ctx, name, 0, false, 512, `./${name}`);
-        if (!faustNode) throw new Error(`Faust DSP not compiled: ${name}`);
-        faustNode.connect(masterNode);   // connect to master
-        inst[name] = { params: faustNode.parameters, busyUntil: new Array(voices).fill(0) };
-    }
-    
+    // common output for master and bypassing nodes
+    const output = ctx.createGain();
+    output.gain.setValueAtTime(1, duration);
+    output.gain.linearRampToValueAtTime(0, length);
+    output.connect(ctx.destination);
 
+    const { instruments } = await createGraph(ctx, output);
     log("instruments loaded");
- 
-    // Schedule parameters on the AudioParams at exact times, with the same
-    // voice allocation as playNote (voice that becomes free first).
+
+    // same voice allocation as playNote (voice that becomes free first)
     let nid = 0;
-    for (const n of [...notes].sort((a, b) => a.t - b.t)) {
-        const def = INSTRUMENTS[n.inst];
-        if (!def) continue;
-        const { name } = def;
-        const { params, busyUntil } = inst[name];
+    for (const n of valid.sort((a, b) => a.t - b.t)) {
+        const { name } = INSTRUMENTS[n.inst];
+        const { node, busyUntil } = instruments[name];
         const v = busyUntil.indexOf(Math.min(...busyUntil));
         busyUntil[v] = n.t + n.dur;
- 
+
         const t = Math.max(128 / sr, n.t / 1000);   // not at 0, so the first block is settled
         const p = `/${name}/v${v}`;
-        const set = (k, val) => params.get(`${p}_${k}`)?.setValueAtTime(val, t);
+        const set = (k, val) => node.parameters.get(`${p}_${k}`)?.setValueAtTime(val, t);
         set("freq", n.freq);
         set("dur", n.dur / 1000);
         set("gain", n.gain ?? 0.5);
         for (const [k, val] of Object.entries(n.params ?? {})) set(k, val);
         set("nid", (++nid) % 1024);                  // trigger last
     }
- 
+
     log("parameters scheduled, rendering...");
     let timer;
-    if (length > 5 && typeof ctx.suspend === "function") {   // progress every 10% of the audio length
+    if (length > 5 && typeof ctx.suspend === "function") {   // progress every 10%
         for (let k = 1; k < 10; k++)
             ctx.suspend(length * k / 10).then(() => { log(`${k * 10}%`); ctx.resume(); });
     } else {                                     // e.g. Firefox has no OfflineAudioContext.suspend
@@ -286,9 +276,8 @@ window.renderOffline = async (notes, seconds, sr = 44100) => {
     a.href = URL.createObjectURL(blob);
     a.download = "liminale.wav";
     a.click();
-    
-    document.getElementById("display-render").innerHTML = "";
 
+    display.innerHTML = "";
     return blob;
 };
 
