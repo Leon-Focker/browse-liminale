@@ -35,7 +35,7 @@ let noteCounter = 0;
 
 window.playNote = (inst, freq, gain = 0.5, dur_ms = 500, params = {}, time = null) => {
     if (!INSTRUMENTS[inst]) return;
-    if (gain < 0.01) return;
+    if (gain < 0.001) return;
     const { name } = INSTRUMENTS[inst];
     const instrument = allInstrumentNodes[name];
     if (!instrument) return;
@@ -129,8 +129,10 @@ let tickTimer = null;
 let t0 = 0;
 
 function ensureAudio() {
+    // For Safari, ignore the silent setting
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
     ctx = window.audioContext;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
 }
 
 // Read n notes from the C buffer and schedule them on the audio clock.
