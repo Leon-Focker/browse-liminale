@@ -49,7 +49,7 @@ hgroup p {
     }
 }
 
-.buttons {
+.interface {
     text-wrap: wrap;
     min-height: 100vh;
     height: fit-content;
@@ -65,7 +65,7 @@ hgroup p {
 }
 
 @media screen and (max-width: 480px) {
-    .buttons {
+    .interface {
 	min-height: 50vh;
 	height: fit-content;
 	width: 100%;
@@ -73,51 +73,70 @@ hgroup p {
     }
 }
 
-.buttons > .header {
+.interface > .header {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.buttons > * {
+.interface > * {
     color: #e1f5f3;
     text-align: center;
-    width: 11em;
     max-width: 100%;
 }
 
-.buttons > hgroup {
+.interface > button {
+    width: 11em;
+}
+
+.interface > hgroup {
     width: auto;
 }
 
-.button {
-    display: inline-block;
-    outline: none;
-    cursor: pointer;
-    font-weight: 500;
-    border: 1px solid transparent;
-    border-radius: 2px;
-    height: 36px;
-    line-height: 34px;
-    font-size: 14px;
-    background-color: #d65311; /* #007c89; */
-    transition: background-color 0.2s ease-in-out 0s, opacity 0.2s ease-in-out 0s;
-    padding: 0 18px;
-    overflow: auto;
+.settings-panel summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+}
+.settings-panel summary {
+  width: 44px;
+  height: 44px;
+  margin-inline: auto;
+}
+.settings-panel summary::-webkit-details-marker { display: none; } /* Safari */
 
-    &:hover {
-        background-color: #963b0e; /* #006570; */
+@media (min-width: 481px) {
+    .settings-panel {
+	margin: 1em 0 1em 0;
     }
-
-    &:disabled, button[disabled=disabled] {
-	border: 1px solid #999999;
-	background-color: #cccccc;
-	color: #666666;
+    .settings-panel summary {
+	display: none;
     }
 }
 
-.input {
-    color: #052622;
+.settings {
+    display: grid;
+    grid-template-columns: max-content 150px;
+    align-items: center;
+    justify-items: left;
+    gap: .5rem 1rem;
+}
+
+.settings input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 960px) {
+    .settings {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: .25em;
+    }
+    .settings input { margin: 0 0 1em; }
 }
 
 :modal {
@@ -156,58 +175,4 @@ dialog::backdrop {
     &:hover {
         background-color: #963b0e;
     }
-}
-
-.toggle {
-  position: relative;
-  box-sizing: border-box;
-}
-.toggle input[type="checkbox"] {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 10;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  opacity: 0;
-}
-.toggle label {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  gap: 0.5em;
-}
-.toggle label:after {
-  content: '';
-  width: 3em;
-  height: 1.5em;
-  background: #ccc;
-  position: relative;
-  display: inline-block;
-  border-radius: 46px;
-  box-sizing: border-box;
-  transition: 0.2s ease-in;
-}
-.toggle label:before {
-  content: '';
-  position: absolute;
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: 50%;
-  right: 50%;
-  bottom: 0;
-  z-index: 2;
-  background: #000;
-  box-sizing: border-box;
-  transition: 0.2s ease-in;
-}
-.toggle input[type="checkbox"]:checked + label:after {
-  background: #d65311;
-}
-.toggle input[type="checkbox"]:checked + label:before {
-    background: #e1f5f3;
-    left: 50%;
 }

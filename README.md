@@ -26,7 +26,7 @@ test-app/
 
 ## AI Notice
 
-The Code in src/wrapper.c and webpage/index.html, as well as the .sh script were written with the help of generative AI, as I am too thick to understand everything that's happening there in every detail. I aim to replace these parts with proper solutions in the future.
+The Code in src/wrapper.c, the .sh build scripts and the Code for offline rendering was written with the help of generative AI, as I am too thick to understand everything that's happening there in every detail. I aim to replace these parts with proper solutions in the future.
 
 
 # Building the Lisp Program

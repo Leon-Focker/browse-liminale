@@ -220,8 +220,8 @@ function setLiminaleSeed(seed) {
 // duration: length in seconds before the fade out (default: last note end)
 window.renderOffline = async (notes, duration, sr = 44100) => {
     const FADE = 20; // s
-    const display = document.getElementById("display-render");
-    display.innerHTML = "<p>Generating a soundfile...</p>";
+    const downloadButton = document.getElementById("download");
+    downloadButton.textContent = 'Generating...';
     const t0 = performance.now();
     const log = (msg) => console.log(`[render +${((performance.now() - t0) / 1000).toFixed(1)}s] ${msg}`);
 
@@ -279,7 +279,7 @@ window.renderOffline = async (notes, duration, sr = 44100) => {
     a.download = "liminale.wav";
     a.click();
 
-    display.innerHTML = "";
+    downloadButton.textContent = 'Download';
     return blob;
 };
 
