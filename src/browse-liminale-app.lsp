@@ -3,12 +3,6 @@
 (setf *liminale-grid-mseconds* 100)
 
 (defun js-start-loop ()
-  (set-rt-note-types '(:pad :contemplative :guitar :gong :noise))
-  (reset-rt)
-  (print "Resetting Liminale for :pad :contemplative :guitar :gong :noise")
-  (terpri))
-
-(defun js-start-loop-no-pluck ()
   (set-rt-note-types '(:pad :guitar :gong :noise))
   (reset-rt)
   (print "Resetting Liminale for :pad :guitar :gong :noise")
@@ -23,6 +17,11 @@
 (defun js-set-seed (seed)
   (format t "~&Setting Seed: ~a~&" seed)
   (set-liminale-seed seed))
+
+(defun js-set-rest-parameter (value)
+  (format t "~&Setting Rest Parameter: ~a~&" value)
+  ;; TODO
+  )
 
 (defun format-note (note)
   (when (> (note-velocity note) 0)

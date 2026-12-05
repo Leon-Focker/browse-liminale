@@ -55,7 +55,7 @@ EMSCRIPTEN_KEEPALIVE
 int generate_notes(double horizon_ms) {
   static cl_object fn = NULL;
   int n = 0;
-  if (!ecl_ready) return 0;
+  if (!ecl_ready) init_lisp();
   if (!fn) fn = c_string_to_object("LIMINALE::JS-GENERATE-NOTES-UNTIL");
 
   CL_CATCH_ALL_BEGIN(ecl_process_env()) {
@@ -67,14 +67,57 @@ int generate_notes(double horizon_ms) {
 EMSCRIPTEN_KEEPALIVE
 int set_cursor(double time_ms) {
   static cl_object fn = NULL;
-  int n = 0;
-  if (!ecl_ready) return 0;
+  int ok = 0;
+  if (!ecl_ready) init_lisp();
   if (!fn) fn = c_string_to_object("LIMINALE::JS-SET-CURSOR");
 
   CL_CATCH_ALL_BEGIN(ecl_process_env()) {
-    n = flatten_notes(cl_funcall(2, fn, ecl_make_fixnum(time_ms)));
+    cl_funcall(2, fn, ecl_make_fixnum(time_ms));
+    ok = 1;
   } CL_CATCH_ALL_END;
-  return n;
+  return ok;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int start_loop(void) {
+  static cl_object fn = NULL;
+  int ok = 0;
+  if (!ecl_ready) init_lisp();
+  if (!fn) fn = c_string_to_object("LIMINALE::JS-START-LOOP");
+
+  CL_CATCH_ALL_BEGIN(ecl_process_env()) {
+    cl_funcall(1, fn);
+    ok = 1;
+  } CL_CATCH_ALL_END;
+  return ok;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int set_seed(double value) {
+  static cl_object fn = NULL;
+  int ok = 0;
+  if (!ecl_ready) init_lisp();
+  if (!fn) fn = c_string_to_object("LIMINALE::JS-SET-SEED");
+
+  CL_CATCH_ALL_BEGIN(ecl_process_env()) {
+    cl_funcall(2, fn, ecl_make_double_float(value));
+    ok = 1;
+  } CL_CATCH_ALL_END;
+  return ok;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int set_rest_parameter(double value) {
+  static cl_object fn = NULL;
+  int ok = 0;
+  if (!ecl_ready) init_lisp();
+  if (!fn) fn = c_string_to_object("LIMINALE::JS-SET-REST-PARAMETER");
+
+  CL_CATCH_ALL_BEGIN(ecl_process_env()) {
+    cl_funcall(2, fn, ecl_make_double_float(value));
+    ok = 1;
+  } CL_CATCH_ALL_END;
+  return ok;
 }
 
 /* Call after generate_notes/demo_notes (realloc may move the buffer) */
