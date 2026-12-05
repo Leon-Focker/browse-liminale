@@ -148,6 +148,8 @@
 
       const startButton = document.getElementById('start-stop-liminale');
       const seedInput = document.getElementById('liminale-seed');
+      const restsInput = document.getElementById('liminale-rests-input');
+      const rainInput = document.getElementById('liminale-rain-input');
       const wakelocktoggle = document.getElementById('wakelock');
       const downloadButton = document.getElementById('download');
       const downloadDialog = document.getElementById('download-dialog');
@@ -173,6 +175,18 @@
       Promise.all([lispReady, window.dspReady])
     .then(() => { startButton.disabled = false; state = 'start'; updateButton(); })
     .catch(e => console.error("Startup failed:", e));
+
+      function updateRain() {
+	  setRainAmp(Number(rainInput.value) === 1);
+      }
+
+      rainInput.addEventListener('change', function() {
+	  updateRain();
+      });
+
+      restsInput.addEventListener('change', function() {
+	  setLiminaleRestParameter(Number(restsInput.value) || 0);
+      });
       
       function startStopLiminale() {
 	  if (state === 'stop') {
@@ -180,6 +194,8 @@
 	      seedInput.disabled = false;
 	  } else {
 	      setLiminaleSeed(Number(seedInput.value) || 0);
+	      setLiminaleRestParameter(Number(restsInput.value) || 0);
+	      updateRain();
 	      startLiminale();
 	      seedInput.disabled = true;
 	  } 

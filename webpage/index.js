@@ -73,6 +73,13 @@ window.stopAll = () => {
 };
 window.muteAll = window.stopAll;
 
+function setRainAmp(on) {
+    const instrument = allInstrumentNodes["noise"];
+    if (!instrument) return;
+    instrument.node.setParamValue("/noise/v0_amp", on ? 1 : 0);
+    console.log('Rain: ' + on);
+}
+
 // Creates master + instruments in the given (live or offline) context and connects them.
 async function createGraph(ctx, output = ctx.destination) {
     const { createFaustNode } = await import("./create-node.js");
@@ -115,15 +122,18 @@ const lispReady = new Promise(r => resolveLisp = r);
 var Module = {
     stdin: function () { return null; },
     onRuntimeInitialized: function () {
-	generateNotes = Module.cwrap('generate_notes', 'number', ['number']);
-	setCursor = Module.cwrap('set_cursor', 'number', ['number']);
-	notesBuffer   = Module.cwrap('notes_buffer', 'number', []);
+	generateNotes    = Module.cwrap('generate_notes', 'number', ['number']);
+	setCursor        = Module.cwrap('set_cursor', 'number', ['number']);
+	startLoop        = Module.cwrap('start_loop', 'number', []);
+	setSeed          = Module.cwrap('set_seed', 'number', ['number']);
+	setRestParameter = Module.cwrap('set_rest_parameter', 'number', ['number']);
+	notesBuffer      = Module.cwrap('notes_buffer', 'number', []);
 	resolveLisp();
     }
 };
 
 let ctx = null;
-let generateNotes, setCursor, notesBuffer;
+let generateNotes, setCursor, startLoop, setRestParameter, notesBuffer;
 
 let tickTimer = null;
 let t0 = 0;
@@ -175,9 +185,7 @@ function startLiminale() {
     // already running
     if (tickTimer !== null) return;
     ensureAudio();
-
-    Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop-no-pluck)']);
+    startLoop();
     
     t0 = ctx.currentTime + START_OFFSET;
     // tick();
@@ -188,9 +196,7 @@ function startLiminaleFrom(timeMS) {
     // already running
     if (tickTimer !== null) return;
     ensureAudio();
-
-    Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    startLoop();
    
     t0 = ctx.currentTime + START_OFFSET;
     playBatch(setCursor(timeMS), t0 - timeMS / 1000);
@@ -199,10 +205,8 @@ function startLiminaleFrom(timeMS) {
 
 function renderLiminale(durSeconds, seed) {
     ensureAudio();
-    Module.ccall('eval_lisp', null, ['string'],
-		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
-    Module.ccall('eval_lisp', null, ['string'],
-                 ['(' + LISP_PACKAGE + '::js-start-loop)']);
+    setSeed(seed);
+    startLoop();
     renderOffline(collectNotes(Math.round(durSeconds * 1000)), durSeconds);
 }
 
@@ -213,8 +217,11 @@ function stopLiminale() {
 }
 
 function setLiminaleSeed(seed) {
-    Module.ccall('eval_lisp', null, ['string'],
-		 ['(' + LISP_PACKAGE + '::js-set-seed ' + seed + ')']);
+    setSeed(seed);
+}
+
+function setLiminaleRestParameter(value) {
+    setRestParameter(value);
 }
 
 // duration: length in seconds before the fade out (default: last note end)

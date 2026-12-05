@@ -44,7 +44,7 @@ int_lfo = (no.lfnoise(0.3) + 1) / 16;
 intensity = gain + int_lfo : max(0) : min(1);
 att = 0.45; // factor of dur
 rel = 0.45; // factor of dur
-amp = 0.3;
+amp = hslider("v0/amp", 1, 0, 1, 1) * 0.3;
 
 nepoch = int(nid / 1024);
 trigger = (nid != nid') & (nepoch == epoch);
