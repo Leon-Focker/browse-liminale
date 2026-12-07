@@ -20,8 +20,9 @@
 
 (defun js-set-rest-parameter (value)
   (format t "~&Setting Rest Parameter: ~a~&" value)
-  ;; TODO
-  )
+  (unless (<= 0 value 1)
+    (error "js-set-rest-parameter: Value should be between 0 and 1, was ~a!" value))
+  (setf (rest-param :pad) value))
 
 (defun format-note (note)
   (when (> (note-velocity note) 0)
