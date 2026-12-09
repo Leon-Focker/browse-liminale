@@ -4,22 +4,27 @@ Hosting my liminale system for live music generation in the Browser via a WASM a
 
 ## Structure of this Project
 
+
 ```
 test-app/
-├── README.md             
+├── README.md
+├── LICENSE
 ├── test-app.asd		ASDF-System and dependencies.
 ├── src/
 │   └── app.lsp			Lisp-Code for the app / JS interface.
 │   ├── wrapper.c         	C-Bridge between JavaScript and ECL.
-│   ├── pluck.dsp         	Faust DSP Code.
+│   ├── *.dsp         		Faust DSP Code.
 ├── build/
 │   ├── build-wasm.lsp		load the system in ecl, compile each file, then compile the .a
 │   ├── build-wasm.sh     	builds webpage/app.js and app.wasm.
+│   ├── build-dsp-wasm.sh     	builds the Faust DSP into WASM.
 │   └── out/              	tmp files.
+├── .devcontainer/		Container definitions to automate build process.
 └── webpage/
-    ├── index.html		The Test-Webpage.
-    ├── other .js and wasm      FaustWasm Api.
+    ├── index.html		The Webpage.
+    ├── index.js		API for both the Lisp and Faust WASM Programs.	
     ├── app.js, app.wasm        The compiled Lisp App (not included in repo).
+    ├── other .js and .wasm     other scripts, FaustWasm Api etc.
     └── pluck/                  Compiled dsp instruments are foudn in separate directories (not included in repo).
 
 ```
@@ -43,7 +48,7 @@ These need to be built and installed once per machine:
 
 - All lisp files and packages for the program must be findable by ASDF, for example by living in ~/quicklisp/local-projects/
 
-## Build
+## Building
 
 When ECL and Emscripten are installed, make sure these variables are set from the ecl dir (for example ~/ecl/):
 ```
@@ -65,25 +70,22 @@ chmod +x ./build/build-wasm.sh && ./build/build-wasm.sh
 
 This compiles the Lisp Code into WASM objects and bundles them into a library. build-wasm.lsp writes the compiled library to build/out/ (via the OUT_DIR environment variable set by build-wasm.sh). This library is then linked with the ECL runtime into app.js and app.wasm into ./webpage/
 
-To build the Faust DSP Instruments, install faustwasm (https://github.com/grame-cncm/faustwasm). Then call the build script (which assumes faustwasm to be found at ~/faustwasm).
-```
-chmod +x ./build/build-dsp-wasm.sh && ./build/build-dsp-wasm.sh
-```
-
-You can view the generated Page with:
+You can view the generated Page locally with:
 ```
 cd webpage
 python3 -m http.server
 ```
 then open http://localhost:8000/.
 
+
 # Building the Faust DSP
 
-Follow the instructions for installation/Usage of the faustwasm framework here: https://github.com/grame-cncm/faustwasm.
+To build the Faust DSP Instruments, install faustwasm (https://github.com/grame-cncm/faustwasm). Then (adjust and) call the build script (which assumes either FAUSTWASM_SRC is set or faustwasm can be found at ~/faustwasm).
+```
+chmod +x ./build/build-dsp-wasm.sh && ./build/build-dsp-wasm.sh
+```
 
-Then build the dsp Program using the ./build/build-dsp-wasm.sh script (adjust the path to the browse-liminale project set at the beginning of this script).
-
-# Docker
+# Automated Build with Docker
 
 All of the build instructions above can alternatively be done automatically within the Docker Container. On WSL with podman this could be done like this:
 
@@ -97,5 +99,6 @@ Run the build scripts in the container:
 
 ```
 devcontainer exec --workspace-folder . --docker-path podman ./build/build-wasm.sh
+devcontainer exec --workspace-folder . --docker-path podman ./build/build-dsp-wasm.sh
 ```
 
